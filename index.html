@@ -1,0 +1,3787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coinvera Wallet — Next-Gen Crypto Wallet</title>
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --bg-card: #101624;
+      --bg-card-elevated: #151d30;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-accent: rgba(59, 130, 246, 0.38);
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-deep: #1d4ed8;
+      --accent-dim: rgba(59, 130, 246, 0.14);
+      --text-primary: #ffffff;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --green: #22c55e;
+      --red: #ef4444;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-primary);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      outline: none;
+    }
+
+    button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    /* Smooth Scroll Reveal / Floating Up Animation */
+    .reveal-up {
+      opacity: 0;
+      transform: translateY(44px) scale(0.985);
+      transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: opacity, transform;
+    }
+
+    .reveal-up.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .reveal-delay-1 { transition-delay: 0.07s; }
+    .reveal-delay-2 { transition-delay: 0.14s; }
+    .reveal-delay-3 { transition-delay: 0.21s; }
+    .reveal-delay-4 { transition-delay: 0.28s; }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(9, 13, 22, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #60a5fa, #1d4ed8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(59, 130, 246, 0.35);
+    }
+
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: 28px;
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+    }
+
+    .nav-links a:hover {
+      color: var(--accent-hover);
+    }
+
+    .nav-actions-desktop {
+      display: none;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hamburger {
+      background: transparent;
+      color: var(--text-primary);
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media (min-width: 860px) {
+      .nav-links { display: flex; }
+      .nav-actions-desktop { display: flex; }
+      .hamburger { display: none; }
+    }
+
+    /* Mobile Drawer */
+    .mobile-drawer {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(9, 13, 22, 0.98);
+      display: none;
+      flex-direction: column;
+      padding: 16px 20px 32px;
+    }
+
+    .mobile-drawer.open {
+      display: flex;
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .drawer-links {
+      display: flex;
+      flex-direction: column;
+      padding: 12px 0;
+    }
+
+    .drawer-links a {
+      padding: 16px 4px;
+      font-size: 1.05rem;
+      font-weight: 500;
+      border-bottom: 1px solid var(--border-subtle);
+      color: #e2e8f0;
+    }
+
+    .drawer-links a:hover {
+      color: var(--accent-hover);
+    }
+
+    .drawer-actions {
+      margin-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 15px 26px;
+      border-radius: var(--radius-md);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 24px rgba(59, 130, 246, 0.28);
+      transition: filter 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 1rem;
+      padding: 15px 26px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--border-accent);
+      background: rgba(59, 130, 246, 0.08);
+    }
+
+    .btn-sm {
+      padding: 10px 18px;
+      font-size: 0.9rem;
+    }
+
+    /* Hero Section with Subtle Light Skyscraper Backdrop */
+    .hero {
+      position: relative;
+      padding: 54px 0 36px;
+      overflow: hidden;
+      background-color: var(--bg-dark);
+    }
+
+    .hero-skyscraper-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(9, 13, 22, 0.72) 0%, rgba(9, 13, 22, 0.84) 55%, #090d16 100%),
+        radial-gradient(circle at 75% 18%, rgba(191, 219, 254, 0.24), transparent 55%),
+        url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=80') center 20% / cover no-repeat;
+      filter: brightness(1.35) contrast(1.05);
+      opacity: 0.42;
+    }
+
+    .hero-light-beam {
+      position: absolute;
+      top: -120px;
+      right: -80px;
+      width: 520px;
+      height: 520px;
+      background: radial-gradient(circle, rgba(147, 197, 253, 0.18) 0%, rgba(59, 130, 246, 0.08) 45%, transparent 72%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    @media (min-width: 920px) {
+      .hero {
+        padding: 76px 0 56px;
+      }
+      .hero-grid {
+        grid-template-columns: 1.12fr 0.88fr;
+      }
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-dim);
+      border: 1px solid var(--border-accent);
+      color: var(--accent-hover);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+      backdrop-filter: blur(6px);
+    }
+
+    .pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-hover);
+    }
+
+    .hero h1 {
+      font-size: clamp(2.35rem, 6vw, 3.8rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 span {
+      color: var(--accent-hover);
+    }
+
+    .hero-sub {
+      color: #cbd5e1;
+      font-size: 1.05rem;
+      max-width: 540px;
+      margin-bottom: 30px;
+    }
+
+    .hero-cta-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+
+    @media (min-width: 540px) {
+      .hero-cta-group {
+        flex-direction: row;
+      }
+    }
+
+    .trust-badges {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 18px;
+      max-width: 480px;
+      margin-bottom: 24px;
+    }
+
+    .trust-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: #d1d5db;
+    }
+
+    .trust-item svg {
+      color: var(--accent-hover);
+      flex-shrink: 0;
+    }
+
+    .scroll-hint {
+      text-align: center;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-top: 8px;
+    }
+
+    /* Professional Hardware / Vault Security & Portfolio Card */
+    .vault-card {
+      position: relative;
+      background: linear-gradient(155deg, rgba(19, 27, 46, 0.96) 0%, rgba(11, 16, 28, 0.98) 100%);
+      border: 1px solid var(--border-accent);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+    }
+
+    .vault-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 18px;
+    }
+
+    .vault-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .vault-shield-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--accent-dim);
+      border: 1px solid var(--border-accent);
+      color: var(--accent-hover);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .vault-status-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .vault-status-sub {
+      font-size: 0.75rem;
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    .vault-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent-hover);
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid var(--border-accent);
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+    }
+
+    .vault-balance-panel {
+      background: #0a0f1c;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .vault-balance-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .vault-balance-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .vault-gain {
+      background: rgba(34, 197, 94, 0.14);
+      color: var(--green);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+    }
+
+    .vault-amount {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+    }
+
+    .vault-asset-bars {
+      display: flex;
+      height: 7px;
+      border-radius: 999px;
+      overflow: hidden;
+      gap: 3px;
+      margin-bottom: 12px;
+    }
+
+    .vault-asset-bars span:nth-child(1) { width: 54%; background: #3b82f6; }
+    .vault-asset-bars span:nth-child(2) { width: 28%; background: #38bdf8; }
+    .vault-asset-bars span:nth-child(3) { width: 18%; background: #818cf8; }
+
+    .vault-allocations {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .alloc-chip {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .alloc-coin {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .alloc-pct {
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .alloc-pct.pos { color: var(--green); }
+    .alloc-pct.neg { color: #f87171; }
+
+    .security-checklist {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .sec-spec {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.78rem;
+      color: #d1d5db;
+    }
+
+    .sec-spec svg {
+      color: var(--accent-hover);
+      flex-shrink: 0;
+    }
+
+    /* Exchange Banner & Moving TradingView Ticker Tape */
+    .exchange-section {
+      padding: 24px 0 48px;
+    }
+
+    .exchange-banner {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    @media (min-width: 640px) {
+      .exchange-banner {
+        flex-direction: row;
+        text-align: left;
+      }
+    }
+
+    .exchange-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .btc-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+      color: #ffffff;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+    }
+
+    .tv-ticker-wrapper {
+      background: var(--bg-card);
+      border: 1px solid var(--border-accent);
+      border-radius: 18px;
+      padding: 16px 18px 14px;
+      margin-bottom: 32px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.48);
+    }
+
+    .tv-ticker-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tv-ticker-heading {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .tv-ticker-sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .tv-badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent-hover);
+      background: var(--accent-dim);
+      border: 1px solid var(--border-accent);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+    }
+
+    .marquee-viewport {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      background: #0b101d;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 13px;
+      padding: 12px 0;
+    }
+
+    .marquee-viewport::before,
+    .marquee-viewport::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 28px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .marquee-viewport::before {
+      left: 0;
+      background: linear-gradient(90deg, #0b101d, transparent);
+    }
+
+    .marquee-viewport::after {
+      right: 0;
+      background: linear-gradient(270deg, #0b101d, transparent);
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: tickerScroll 26s linear infinite;
+    }
+
+    .marquee-viewport:hover .marquee-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes tickerScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .ticker-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 4px 22px;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      min-width: 185px;
+    }
+
+    .coin-badge-svg {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: #ffffff;
+    }
+
+    .ticker-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ticker-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ticker-name {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .ticker-sym {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .ticker-price-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ticker-price {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .ticker-chg.pos {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .ticker-chg.neg {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--red);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px 16px;
+      text-align: center;
+    }
+
+    .stat-icon {
+      font-size: 1.5rem;
+      margin-bottom: 10px;
+      display: inline-block;
+      color: var(--accent-hover);
+    }
+
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--accent-hover);
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    /* Section Headings */
+    .section {
+      padding: 56px 0;
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 620px;
+      margin: 0 auto 36px;
+    }
+
+    .eyebrow {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-hover);
+      margin-bottom: 10px;
+    }
+
+    .section-header h2 {
+      font-size: clamp(1.85rem, 4.5vw, 2.6rem);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+
+    .section-header h2 span {
+      color: var(--accent-hover);
+    }
+
+    .section-header p {
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+    }
+
+    /* Live Market Table */
+    .market-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    table.market-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+    }
+
+    .market-table th {
+      text-align: left;
+      padding: 13px 10px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .market-table td {
+      padding: 14px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: middle;
+      word-break: break-word;
+    }
+
+       .market-table th:nth-child(1),
+    .market-table td:nth-child(1) { width: 26%; }
+    .market-table th:nth-child(2),
+    .market-table td:nth-child(2) { width: 27%; }
+    .market-table th:nth-child(3),
+    .market-table td:nth-child(3) { width: 24%; }
+    .market-table th:nth-child(4),
+    .market-table td:nth-child(4) { width: 23%; text-align: right; }
+
+    @media (min-width: 640px) {
+      .market-table th,
+      .market-table td {
+        padding: 16px 20px;
+      }
+      .market-table th {
+        font-size: 0.74rem;
+      }
+    }
+
+    .market-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .market-table tr:hover td {
+      background: rgba(59, 130, 246, 0.04);
+    }
+
+    .asset-name {
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .asset-pair {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .price-cell {
+      font-weight: 700;
+      font-size: 0.86rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .change-pos {
+      color: var(--green);
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    .change-neg {
+      color: var(--red);
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    @media (min-width: 640px) {
+      .asset-name { font-size: 0.96rem; }
+      .asset-pair { font-size: 0.78rem; }
+      .price-cell { font-size: 0.98rem; }
+      .change-pos, .change-neg { font-size: 0.9rem; }
+    }
+
+    .btn-trade {
+      background: rgba(59, 130, 246, 0.12);
+      color: var(--accent-hover);
+      border: 1px solid var(--border-accent);
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.76rem;
+      font-weight: 600;
+      white-space: nowrap;
+      display: inline-block;
+      transition: all 0.2s ease;
+    }
+
+    @media (min-width: 640px) {
+      .btn-trade {
+        padding: 8px 18px;
+        font-size: 0.85rem;
+      }
+    }
+
+    .btn-trade:hover {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    /* How It Works Steps */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 820px) {
+      .steps-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .step-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      transition: border-color 0.2s ease;
+    }
+
+    .step-card:hover {
+      border-color: var(--border-accent);
+    }
+
+    .step-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .step-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--accent-dim);
+      border: 1px solid var(--border-accent);
+      color: var(--accent-hover);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-num {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-hover);
+    }
+
+    .step-card h3 {
+      font-size: 1.18rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .step-card p {
+      color: var(--text-secondary);
+      font-size: 0.93rem;
+    }
+
+    .steps-cta {
+      margin-top: 28px;
+      text-align: center;
+    }
+
+    /* Community Testimonials */
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 720px) {
+      .testimonials-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .review-card {
+      background: #101624;
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: border-color 0.2s ease;
+    }
+
+    .review-card:hover {
+      border-color: var(--border-accent);
+    }
+
+    .fb-post-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .fb-user-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .fb-avatar-wrap {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      flex-shrink: 0;
+    }
+
+    .fb-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(59, 130, 246, 0.35);
+      background: #1e293b;
+    }
+
+    .fb-online-dot {
+      position: absolute;
+      bottom: 1px;
+      right: 1px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #22c55e;
+      border: 2px solid #101624;
+    }
+
+    .fb-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .reviewer-name {
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: #f8fafc;
+    }
+
+    .verified-tick {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 0.62rem;
+      font-weight: 800;
+    }
+
+    .reviewer-meta {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .country-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(59, 130, 246, 0.1);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      color: #cbd5e1;
+    }
+
+    .stars {
+      color: #38bdf8;
+      font-size: 0.88rem;
+      letter-spacing: 1px;
+    }
+
+    .review-quote {
+      color: #e2e8f0;
+      font-size: 0.93rem;
+      line-height: 1.55;
+    }
+
+    .fb-post-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .fb-reactions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* FAQ Accordion */
+    .faq-list {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .faq-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: border-color 0.2s ease;
+    }
+
+    .faq-item.active {
+      border-color: var(--border-accent);
+    }
+
+    .faq-question {
+      width: 100%;
+      background: transparent;
+      color: var(--text-primary);
+      padding: 18px 20px;
+      text-align: left;
+      font-size: 0.98rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .faq-chevron {
+      color: var(--text-secondary);
+      transition: transform 0.25s ease, color 0.25s ease;
+      flex-shrink: 0;
+    }
+
+    .faq-item.active .faq-chevron {
+      transform: rotate(180deg);
+      color: var(--accent-hover);
+    }
+
+    .faq-answer {
+      display: none;
+      padding: 0 20px 18px;
+      color: var(--text-secondary);
+      font-size: 0.93rem;
+      line-height: 1.6;
+    }
+
+    .faq-item.active .faq-answer {
+      display: block;
+    }
+
+    /* CTA Banner */
+    .cta-box {
+      background: linear-gradient(180deg, rgba(59, 130, 246, 0.16) 0%, rgba(16, 22, 36, 0.96) 100%);
+      border: 1px solid var(--border-accent);
+      border-radius: 24px;
+      padding: 48px 24px;
+      text-align: center;
+    }
+
+    .cta-box h2 {
+      font-size: clamp(1.9rem, 5vw, 2.75rem);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 14px;
+    }
+
+    .cta-box h2 span {
+      color: var(--accent-hover);
+    }
+
+    .cta-box p {
+      color: var(--text-secondary);
+      max-width: 520px;
+      margin: 0 auto 28px;
+    }
+
+    .cta-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 380px;
+      margin: 0 auto;
+    }
+
+    @media (min-width: 560px) {
+      .cta-buttons {
+        flex-direction: row;
+        max-width: 480px;
+      }
+      .cta-buttons button {
+        flex: 1;
+      }
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 48px 0 32px;
+      margin-top: 40px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+      margin-bottom: 36px;
+    }
+
+    @media (min-width: 768px) {
+      .footer-grid {
+        grid-template-columns: 1.5fr 1fr 1fr;
+      }
+    }
+
+    .footer-desc {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      margin: 14px 0 20px;
+      max-width: 340px;
+    }
+
+    .footer h4 {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+    }
+
+    .footer-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    .footer-links a:hover {
+      color: var(--accent-hover);
+    }
+
+    .footer-bottom {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .footer-legal-row {
+      display: flex;
+      gap: 20px;
+    }
+
+    .footer-legal-row a:hover {
+      color: var(--text-secondary);
+    }
+
+    /* Auth Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #0f1626;
+      border: 1px solid var(--border-accent);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 440px;
+      padding: 26px 22px;
+      position: relative;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8);
+      margin: auto;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-secondary);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      color: var(--text-primary);
+    }
+
+    .modal-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .modal-subtitle {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: #162036;
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 0 12px;
+      transition: border-color 0.2s ease;
+    }
+
+    .input-wrap:focus-within {
+      border-color: var(--accent);
+    }
+
+    .input-wrap.input-error {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.16);
+    }
+
+    .dial-code-badge {
+      color: #60a5fa;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-right: 6px;
+      padding-right: 7px;
+      border-right: 1px solid rgba(255, 255, 255, 0.12);
+      white-space: nowrap;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .field-error-msg {
+      display: none;
+      color: #ef4444;
+      font-size: 0.76rem;
+      font-weight: 600;
+      margin-top: 5px;
+    }
+
+    .field-error-msg.visible {
+      display: block;
+    }
+
+    .input-icon {
+      color: var(--text-muted);
+      margin-right: 9px;
+      flex-shrink: 0;
+    }
+
+    .input-wrap input,
+    .input-wrap select {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-size: 0.94rem;
+      padding: 12px 0;
+    }
+
+    /* Blue Card Country Picker */
+    .country-trigger {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-size: 0.94rem;
+      padding: 12px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .country-trigger-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .country-card-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 360;
+      background: rgba(4, 8, 18, 0.78);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .country-card-overlay.open {
+      display: flex;
+    }
+
+    .country-blue-card {
+      width: 100%;
+      max-width: 380px;
+      max-height: 76vh;
+      background: linear-gradient(165deg, #162b56 0%, #0d1b38 100%);
+      border: 1.5px solid #3b82f6;
+      border-radius: 18px;
+      box-shadow: 0 24px 60px rgba(13, 38, 92, 0.85);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .country-blue-header {
+      padding: 14px 16px;
+      background: rgba(37, 99, 235, 0.25);
+      border-bottom: 1px solid rgba(96, 165, 250, 0.32);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .country-blue-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #dbeafe;
+      letter-spacing: 0.03em;
+    }
+
+    .country-blue-close {
+      background: rgba(59, 130, 246, 0.25);
+      color: #ffffff;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    .country-blue-list {
+      overflow-y: auto;
+      padding: 6px 0;
+    }
+
+    .country-blue-item {
+      width: 100%;
+      background: transparent;
+      color: #eff6ff;
+      padding: 13px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.98rem;
+      font-weight: 500;
+      border-bottom: 1px solid rgba(96, 165, 250, 0.16);
+      text-align: left;
+      transition: background 0.15s ease;
+    }
+
+    .country-blue-item:last-child {
+      border-bottom: none;
+    }
+
+    .country-blue-item:hover,
+    .country-blue-item.selected {
+      background: rgba(59, 130, 246, 0.34);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .country-radio {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      border: 2px solid #93c5fd;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .country-blue-item.selected .country-radio {
+      border-color: #ffffff;
+    }
+
+    .country-blue-item.selected .country-radio::after {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ffffff;
+    }
+
+    .toggle-pass {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 4px;
+      display: flex;
+      align-items: center;
+    }
+
+    .form-terms {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      text-align: center;
+      margin-top: 14px;
+    }
+
+    .form-terms a {
+      color: var(--accent-hover);
+      font-weight: 600;
+    }
+
+    .form-switch {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .form-switch button {
+      background: transparent;
+      color: var(--accent-hover);
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: #101624;
+      border: 1px solid var(--accent);
+      color: #ffffff;
+      padding: 12px 20px;
+      border-radius: var(--radius-pill);
+      font-size: 0.9rem;
+      font-weight: 600;
+      z-index: 400;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
+      transition: transform 0.25s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+
+    <!-- Header / Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <span class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+            <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+          </svg>
+        </span>
+        <span>COINVERA WALLET</span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#live-markets">Live Ticker</a>
+        <a href="#market">Market</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#reviews">Reviews</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="nav-actions-desktop">
+        <button type="button" class="btn-secondary btn-sm" data-open-modal="signin">Sign In</button>
+        <button type="button" class="btn-primary btn-sm" data-open-modal="signup">Get Started</button>
+      </div>
+
+      <button type="button" class="hamburger" id="openDrawerBtn" aria-label="Open menu">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div class="mobile-drawer" id="mobileDrawer">
+    <div class="drawer-header">
+      <a href="#" class="brand">
+        <span class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+            <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+          </svg>
+        </span>
+        <span>COINVERA WALLET</span>
+      </a>
+      <button type="button" class="hamburger" id="closeDrawerBtn" aria-label="Close menu">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="drawer-links" id="mobileDrawerLinks">
+      <a href="#live-markets">Live Ticker</a>
+      <a href="#market">Market</a>
+      <a href="#how-it-works">How It Works</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#faq">FAQ</a>
+    </div>
+
+    <div class="drawer-actions">
+      <button type="button" class="btn-secondary" data-open-modal="signin" data-close-drawer="true">Sign In</button>
+      <button type="button" class="btn-primary" data-open-modal="signup" data-close-drawer="true">Get Started</button>
+    </div>
+  </div>
+
+  <!-- Main Landing Wrapper -->
+  <div id="landingContent">
+    <!-- Hero Section with Subtle Light Skyscraper Backdrop -->
+    <section class="hero" id="features">
+      <div class="hero-skyscraper-bg" aria-hidden="true"></div>
+      <div class="hero-light-beam" aria-hidden="true"></div>
+
+      <div class="container hero-grid">
+        <div>
+          <div class="pill-badge">
+            <span class="pill-dot"></span>
+            <span>NEXT-GEN CRYPTO WALLET</span>
+          </div>
+
+          <h1>Invest in the <span>Future</span> of Digital Assets</h1>
+
+          <p class="hero-sub">
+            Coinvera Wallet gives you a secure, cutting-edge environment to store, send, receive and track all your crypto — across multiple blockchains, in one place.
+          </p>
+
+          <div class="hero-cta-group">
+            <button type="button" class="btn-primary" data-open-modal="signup">
+              <span>Get Started Free</span>
+              <span>&rarr;</span>
+            </button>
+            <button type="button" class="btn-secondary" data-open-modal="signin">Sign In</button>
+          </div>
+
+          <div class="trust-badges">
+            <div class="trust-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+              <span>Bank-grade Encryption</span>
+            </div>
+            <div class="trust-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+              <span>Multi-chain Support</span>
+            </div>
+            <div class="trust-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+              <span>Instant Transfers</span>
+            </div>
+            <div class="trust-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+              <span>24/7 Support</span>
+            </div>
+          </div>
+
+          <div class="scroll-hint">SCROLL</div>
+        </div>
+
+        <!-- Professional Secure Vault & Portfolio Overview Card -->
+        <div class="vault-card reveal-up">
+          <div class="vault-header">
+            <div class="vault-status">
+              <div class="vault-shield-badge">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  <path d="m9 12 2 2 4-4"/>
+                </svg>
+              </div>
+              <div>
+                <div class="vault-status-title">Secure Vault Active</div>
+                <div class="vault-status-sub">
+                  <span class="live-dot"></span>
+                  <span>AES-256 Hardware Encrypted</span>
+                </div>
+              </div>
+            </div>
+            <span class="vault-pill">MULTI-CHAIN</span>
+          </div>
+
+          <div class="vault-balance-panel">
+            <div class="vault-balance-top">
+              <span class="vault-balance-label">TOTAL PORTFOLIO VALUE</span>
+              <span class="vault-gain">&uarr; +4.20%</span>
+            </div>
+            <div class="vault-amount">$142,398.00</div>
+
+            <div class="vault-asset-bars" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+
+            <div class="vault-allocations">
+              <div class="alloc-chip">
+                <div class="alloc-coin">BTC</div>
+                <div class="alloc-pct pos">+2.14%</div>
+              </div>
+              <div class="alloc-chip">
+                <div class="alloc-coin">ETH</div>
+                <div class="alloc-pct neg">-1.03%</div>
+              </div>
+              <div class="alloc-chip">
+                <div class="alloc-coin">SOL</div>
+                <div class="alloc-pct pos">+3.77%</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="security-checklist">
+            <div class="sec-spec">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>2FA &amp; Biometric Lock</span>
+            </div>
+            <div class="sec-spec">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span>Cold Storage Custody</span>
+            </div>
+            <div class="sec-spec">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              <span>Real-Time Fraud Guard</span>
+            </div>
+            <div class="sec-spec">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+              <span>Zero Hidden Fees</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Exchange CTA Bar, Moving Ticker Strip & Key Metrics -->
+    <section class="exchange-section" id="live-markets">
+      <div class="container">
+        <div class="exchange-banner reveal-up">
+          <div class="exchange-title">
+            <span class="btc-circle">&#8383;</span>
+            <span>Exchange Crypto Securely</span>
+          </div>
+          <button type="button" class="btn-primary btn-sm" data-open-modal="signup">Start Trading</button>
+        </div>
+
+        <div class="tv-ticker-wrapper reveal-up">
+          <div class="tv-ticker-header">
+            <div>
+              <div class="tv-ticker-heading">Live Crypto Markets</div>
+              <div class="tv-ticker-sub">Real-time market valuation feed</div>
+            </div>
+            <span class="tv-badge-pill"><span class="live-dot"></span> LIVE FEED</span>
+          </div>
+
+          <div class="marquee-viewport">
+            <div class="marquee-track" id="movingTickerTrack">
+              <div class="ticker-item">
+                <div class="coin-badge-svg" style="background: #f7931a;">&#8383;</div>
+                <div class="ticker-info">
+                  <div class="ticker-name-row">
+                    <span class="ticker-name">Bitcoin</span>
+                    <span class="ticker-sym">BTC</span>
+                  </div>
+                  <div class="ticker-price-row">
+                    <span class="ticker-price" data-live-sym="BTC">$77,142.50</span>
+                    <span class="ticker-chg pos">+2.14%</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ticker-item">
+                <div class="coin-badge-svg" style="background: #627eea;">&#926;</div>
+                <div class="ticker-info">
+                  <div class="ticker-name-row">
+                    <span class="ticker-name">Ethereum</span>
+                    <span class="ticker-sym">ETH</span>
+                  </div>
+                  <div class="ticker-price-row">
+                    <span class="ticker-price" data-live-sym="ETH">$2,418.40</span>
+                    <span class="ticker-chg neg">-1.41%</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ticker-item">
+                <div class="coin-badge-svg" style="background: #26a17b;">&#8366;</div>
+                <div class="ticker-info">
+                  <div class="ticker-name-row">
+                    <span class="ticker-name">Tether</span>
+                    <span class="ticker-sym">USDT</span>
+                  </div>
+                  <div class="ticker-price-row">
+                    <span class="ticker-price" data-live-sym="USDT">$1.0001</span>
+                    <span class="ticker-chg pos">+0.01%</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ticker-item">
+                <div class="coin-badge-svg" style="background: #2563eb;">B</div>
+                <div class="ticker-info">
+                  <div class="ticker-name-row">
+                    <span class="ticker-name">BNB</span>
+                    <span class="ticker-sym">BNB</span>
+                  </div>
+                  <div class="ticker-price-row">
+                    <span class="ticker-price" data-live-sym="BNB">$582.49</span>
+                    <span class="ticker-chg pos">+3.77%</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ticker-item">
+                <div class="coin-badge-svg" style="background: linear-gradient(135deg, #00ffa3, #dc1fff); color: #090d16;">S</div>
+                <div class="ticker-info">
+                  <div class="ticker-name-row">
+                    <span class="ticker-name">Solana</span>
+                    <span class="ticker-sym">SOL</span>
+                  </div>
+                  <div class="ticker-price-row">
+                    <span class="ticker-price" data-live-sym="SOL">$170.75</span>
+                    <span class="ticker-chg pos">+4.12%</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ticker-item">
+                <div class="coin-badge-svg" style="background: #345d9d;">&#321;</div>
+                <div class="ticker-info">
+                  <div class="ticker-name-row">
+                    <span class="ticker-name">Litecoin</span>
+                    <span class="ticker-sym">LTC</span>
+                  </div>
+                  <div class="ticker-price-row">
+                    <span class="ticker-price" data-live-sym="LTC">$88.60</span>
+                    <span class="ticker-chg neg">-0.67%</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ticker-item">
+                <div class="coin-badge-svg" style="background: #ef4444;">T</div>
+                <div class="ticker-info">
+                  <div class="ticker-name-row">
+                    <span class="ticker-name">TRON</span>
+                    <span class="ticker-sym">TRX</span>
+                  </div>
+                  <div class="ticker-price-row">
+                    <span class="ticker-price" data-live-sym="TRX">$0.3214</span>
+                    <span class="ticker-chg pos">+1.18%</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Duplicate Set for Seamless Loop -->
+              <div class="ticker-item" aria-hidden="true">
+                <div class="coin-badge-svg" style="background: #f7931a;">&#8383;</div>
+                <div class="ticker-info">
+                  <div class="ticker-name-row">
+                    <span class="ticker-name">Bitcoin</span>
+                    <span class="ticker-sym">BTC</span>
+                  </div>
+                  <div class="ticker-price-row">
+                    <span class="ticker-price" data-live-sym="BTC">$77,142.50</span>
+                    <span class="ticker-chg pos">+2.14%</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ticker-item" aria-hidden="true">
+                <div class="coin-badge-svg" style="background: #627eea;">&#926;</div>
+                <div class="ticker-info">
+                  <div class="ticker-name-row">
+                    <span class="ticker-name">Ethereum</span>
+                    <span class="ticker-sym">ETH</span>
+                  </div>
+                  <div class="ticker-price-row">
+                    <span class="ticker-price" data-live-sym="ETH">$2,418.40</span>
+                    <span class="ticker-chg neg">-1.41%</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ticker-item" aria-hidden="true">
+                <div class="coin-badge-svg" style="background: #26a17b;">&#8366;</div>
+                <div class="ticker-info">
+                  <div class="ticker-name-row">
+                    <span class="ticker-name">Tether</span>
+                    <span class="ticker-sym">USDT</span>
+                  </div>
+                  <div class="ticker-price-row">
+                    <span class="ticker-price" data-live-sym="USDT">$1.0001</span>
+                    <span class="ticker-chg pos">+0.01%</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ticker-item" aria-hidden="true">
+                <div class="coin-badge-svg" style="background: #2563eb;">B</div>
+                <div class="ticker-info">
+                  <div class="ticker-name-row">
+                    <span class="ticker-name">BNB</span>
+                    <span class="ticker-sym">BNB</span>
+                  </div>
+                  <div class="ticker-price-row">
+                    <span class="ticker-price" data-live-sym="BNB">$582.49</span>
+                    <span class="ticker-chg pos">+3.77%</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ticker-item" aria-hidden="true">
+                <div class="coin-badge-svg" style="background: linear-gradient(135deg, #00ffa3, #dc1fff); color: #090d16;">S</div>
+                <div class="ticker-info">
+                  <div class="ticker-name-row">
+                    <span class="ticker-name">Solana</span>
+                    <span class="ticker-sym">SOL</span>
+                  </div>
+                  <div class="ticker-price-row">
+                    <span class="ticker-price" data-live-sym="SOL">$170.75</span>
+                    <span class="ticker-chg pos">+4.12%</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ticker-item" aria-hidden="true">
+                <div class="coin-badge-svg" style="background: #345d9d;">&#321;</div>
+                <div class="ticker-info">
+                  <div class="ticker-name-row">
+                    <span class="ticker-name">Litecoin</span>
+                    <span class="ticker-sym">LTC</span>
+                  </div>
+                  <div class="ticker-price-row">
+                    <span class="ticker-price" data-live-sym="LTC">$88.60</span>
+                    <span class="ticker-chg neg">-0.67%</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ticker-item" aria-hidden="true">
+                <div class="coin-badge-svg" style="background: #ef4444;">T</div>
+                <div class="ticker-info">
+                  <div class="ticker-name-row">
+                    <span class="ticker-name">TRON</span>
+                    <span class="ticker-sym">TRX</span>
+                  </div>
+                  <div class="ticker-price-row">
+                    <span class="ticker-price" data-live-sym="TRX">$0.3214</span>
+                    <span class="ticker-chg pos">+1.18%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+          <div class="stats-grid">
+          <div class="stat-card reveal-up reveal-delay-1">
+            <span class="stat-icon">&#128142;</span>
+            <div class="stat-value">10B+</div>
+            <div class="stat-label">DIGITAL ASSETS</div>
+          </div>
+          <div class="stat-card reveal-up reveal-delay-2">
+            <span class="stat-icon">&#128101;</span>
+            <div class="stat-value">100M+</div>
+            <div class="stat-label">HAPPY USERS</div>
+          </div>
+          <div class="stat-card reveal-up reveal-delay-3">
+            <span class="stat-icon">&#128200;</span>
+            <div class="stat-value">$20M+</div>
+            <div class="stat-label">DAILY VOLUME</div>
+          </div>
+          <div class="stat-card reveal-up reveal-delay-4">
+            <span class="stat-icon" style="font-weight: 800;">&#8383;</span>
+            <div class="stat-value">190+</div>
+            <div class="stat-label">BITCOIN MARKET</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Cryptocurrency Prices -->
+    <section class="section" id="market">
+      <div class="container">
+        <div class="section-header reveal-up">
+          <div class="eyebrow">BITCOIN MARKET UPDATE</div>
+          <h2>Live Cryptocurrency Prices</h2>
+          <p>Real-time prices for the top digital assets. Sign in to start trading.</p>
+        </div>
+
+        <div class="market-card reveal-up">
+          <table class="market-table">
+            <thead>
+              <tr>
+                <th>ASSET</th>
+                <th>PRICE</th>
+                <th>24H</th>
+                <th>ACTION</th>
+              </tr>
+            </thead>
+            <tbody id="marketBody">
+              <tr>
+                <td>
+                  <div class="asset-name">Bitcoin</div>
+                  <div class="asset-pair">BTC/USD</div>
+                </td>
+                <td class="price-cell" data-base="77142.50" data-decimals="2">$77,142.50</td>
+                <td class="change-pos">&#8599; +2.14%</td>
+                <td><button type="button" class="btn-trade" data-open-modal="signin">Trade</button></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="asset-name">Ethereum</div>
+                  <div class="asset-pair">ETH/USD</div>
+                </td>
+                <td class="price-cell" data-base="2418.40" data-decimals="2">$2,418.40</td>
+                <td class="change-neg">&#8600; -1.41%</td>
+                <td><button type="button" class="btn-trade" data-open-modal="signin">Trade</button></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="asset-name">Tether</div>
+                  <div class="asset-pair">USDT/USD</div>
+                </td>
+                <td class="price-cell" data-base="1.0001" data-decimals="4">$1.0001</td>
+                <td class="change-pos">&#8599; +0.01%</td>
+                <td><button type="button" class="btn-trade" data-open-modal="signin">Trade</button></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="asset-name">BNB</div>
+                  <div class="asset-pair">BNB/USD</div>
+                </td>
+                <td class="price-cell" data-base="582.49" data-decimals="2">$582.49</td>
+                <td class="change-pos">&#8599; +3.77%</td>
+                <td><button type="button" class="btn-trade" data-open-modal="signin">Trade</button></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="asset-name">Solana</div>
+                  <div class="asset-pair">SOL/USD</div>
+                </td>
+                <td class="price-cell" data-base="170.75" data-decimals="2">$170.75</td>
+                <td class="change-pos">&#8599; +4.12%</td>
+                <td><button type="button" class="btn-trade" data-open-modal="signin">Trade</button></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="asset-name">TRON</div>
+                  <div class="asset-pair">TRX/USD</div>
+                </td>
+                <td class="price-cell" data-base="0.3214" data-decimals="4">$0.3214</td>
+                <td class="change-pos">&#8599; +1.18%</td>
+                <td><button type="button" class="btn-trade" data-open-modal="signin">Trade</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="section" id="how-it-works">
+      <div class="container">
+        <div class="section-header reveal-up">
+          <div class="eyebrow">HOW IT WORKS</div>
+          <h2>Buy Crypto in <span>3 Simple Steps</span></h2>
+          <p>Getting started with Coinvera Wallet is fast, easy and completely free. Create your account, fund your wallet, and start investing in minutes.</p>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card reveal-up reveal-delay-1">
+            <div class="step-top">
+              <div class="step-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+              </div>
+              <div class="step-num">STEP 01</div>
+            </div>
+            <h3>Create Coinvera Wallet Account</h3>
+            <p>Sign up with your name, email and country in under 60 seconds. No lengthy KYC — just fill in your details and your secure multi-chain wallet is ready immediately.</p>
+          </div>
+
+          <div class="step-card reveal-up reveal-delay-2">
+            <div class="step-top">
+              <div class="step-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              </div>
+              <div class="step-num">STEP 02</div>
+            </div>
+            <h3>Fund Your Wallet</h3>
+            <p>Receive crypto from any wallet or exchange. Share your personal wallet address or scan your QR code to accept BTC, ETH, USDT, BNB, SOL and 100+ more assets.</p>
+          </div>
+
+          <div class="step-card reveal-up reveal-delay-3">
+            <div class="step-top">
+              <div class="step-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+              </div>
+              <div class="step-num">STEP 03</div>
+            </div>
+            <h3>Send, Receive &amp; Track</h3>
+            <p>Manage your entire portfolio from your dashboard. Send to any address worldwide, monitor live prices, and review your complete transaction history at any time.</p>
+          </div>
+        </div>
+
+        <div class="steps-cta reveal-up">
+          <button type="button" class="btn-primary" data-open-modal="signup">
+            <span>Get Started Free</span>
+            <span>&rarr;</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Community Testimonials -->
+    <section class="section" id="reviews">
+      <div class="container">
+        <div class="section-header reveal-up">
+          <div class="eyebrow">COMMUNITY FEEDBACK</div>
+          <h2>Trusted by Thousands of Users</h2>
+          <p>Verified Coinvera Wallet holders sharing their everyday experience across the globe.</p>
+        </div>
+
+        <div class="testimonials-grid">
+          <div class="review-card reveal-up">
+            <div class="fb-post-header">
+              <div class="fb-user-left">
+                <div class="fb-avatar-wrap">
+                  <img class="fb-avatar" src="https://randomuser.me/api/portraits/men/32.jpg" alt="Arjun Sharma" loading="lazy" />
+                  <span class="fb-online-dot"></span>
+                </div>
+                <div>
+                  <div class="fb-name-row">
+                    <span class="reviewer-name">Arjun Sharma</span>
+                    <span class="verified-tick" title="Verified User">&#10003;</span>
+                  </div>
+                  <div class="reviewer-meta">
+                    <span class="country-pill">&#127470;&#127475; Maharashtra, India</span>
+                    <span>&middot; 3months</span>
+                  </div>
+                </div>
+              </div>
+              <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            </div>
+            <p class="review-quote">Moved my USDT TRC20 and BTC savings over to Coinvera Wallet last month. Transfers settle fast and the network fee shows clearly before you hit confirm.</p>
+            <div class="fb-post-footer">
+              <div class="fb-reactions">&#128077; &#10084;&#65039; 48 likes</div>
+              <span>Verified Wallet Holder</span>
+            </div>
+          </div>
+
+          <div class="review-card reveal-up">
+            <div class="fb-post-header">
+              <div class="fb-user-left">
+                <div class="fb-avatar-wrap">
+                  <img class="fb-avatar" src="https://randomuser.me/api/portraits/women/44.jpg" alt="Hannah Lindqvist" loading="lazy" />
+                  <span class="fb-online-dot"></span>
+                </div>
+                <div>
+                  <div class="fb-name-row">
+                    <span class="reviewer-name">Hannah Lindqvist</span>
+                    <span class="verified-tick" title="Verified User">&#10003;</span>
+                  </div>
+                  <div class="reviewer-meta">
+                    <span class="country-pill">&#127480;&#127466; Stockholm, Sweden</span>
+                    <span>&middot; 6months</span>
+                  </div>
+                </div>
+              </div>
+              <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            </div>
+            <p class="review-quote">Clean layout without clutter. Being able to check the live BTC and ETH ticker right before sending funds makes managing my portfolio straightforward.</p>
+            <div class="fb-post-footer">
+              <div class="fb-reactions">&#128077; 31 likes</div>
+              <span>Verified Wallet Holder</span>
+            </div>
+          </div>
+
+          <div class="review-card reveal-up">
+            <div class="fb-post-header">
+              <div class="fb-user-left">
+                <div class="fb-avatar-wrap">
+                  <img class="fb-avatar" src="https://randomuser.me/api/portraits/men/67.jpg" alt="Marcus Vance" loading="lazy" />
+                </div>
+                <div>
+                  <div class="fb-name-row">
+                    <span class="reviewer-name">Marcus Vance</span>
+                    <span class="verified-tick" title="Verified User">&#10003;</span>
+                  </div>
+                  <div class="reviewer-meta">
+                    <span class="country-pill">&#127482;&#127480; Austin, USA</span>
+                    <span>&middot; 5months</span>
+                  </div>
+                </div>
+              </div>
+              <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            </div>
+            <p class="review-quote">Set up my account in less than a minute on my phone. I hold Solana, BNB, and Bitcoin in one dashboard and never have to switch between three apps anymore.</p>
+            <div class="fb-post-footer">
+              <div class="fb-reactions">&#128077; &#10084;&#65039; 82 likes</div>
+              <span>Verified Wallet Holder</span>
+            </div>
+          </div>
+
+          <div class="review-card reveal-up">
+            <div class="fb-post-header">
+              <div class="fb-user-left">
+                <div class="fb-avatar-wrap">
+                  <img class="fb-avatar" src="https://randomuser.me/api/portraits/women/68.jpg" alt="Ingrid Johansen" loading="lazy" />
+                  <span class="fb-online-dot"></span>
+                </div>
+                <div>
+                  <div class="fb-name-row">
+                    <span class="reviewer-name">Ingrid Johansen</span>
+                    <span class="verified-tick" title="Verified User">&#10003;</span>
+                  </div>
+                  <div class="reviewer-meta">
+                    <span class="country-pill">&#127475;&#127476; Bergen, Norway</span>
+                    <span>&middot; 2months</span>
+                  </div>
+                </div>
+              </div>
+              <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            </div>
+            <p class="review-quote">Had a quick question about BEP20 vs ERC20 deposits late at night and support answered within minutes. Really solid reliability so far.</p>
+            <div class="fb-post-footer">
+              <div class="fb-reactions">&#128077; 65 likes</div>
+              <span>Verified Wallet Holder</span>
+            </div>
+          </div>
+
+          <div class="review-card reveal-up">
+            <div class="fb-post-header">
+              <div class="fb-user-left">
+                <div class="fb-avatar-wrap">
+                  <img class="fb-avatar" src="https://randomuser.me/api/portraits/men/54.jpg" alt="Tariq Al-Mansoor" loading="lazy" />
+                </div>
+                <div>
+                  <div class="fb-name-row">
+                    <span class="reviewer-name">Tariq Al-Mansoor</span>
+                    <span class="verified-tick" title="Verified User">&#10003;</span>
+                  </div>
+                  <div class="reviewer-meta">
+                    <span class="country-pill">&#127462;&#127466; Dubai, UAE</span>
+                    <span>&middot; 5months</span>
+                  </div>
+                </div>
+              </div>
+              <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            </div>
+            <p class="review-quote">Security alerts on every login give me real peace of mind. Coinvera Wallet handles larger USDT settlements smoothly without delays.</p>
+            <div class="fb-post-footer">
+              <div class="fb-reactions">&#128077; &#10084;&#65039; 80 likes</div>
+              <span>Verified Wallet Holder</span>
+            </div>
+          </div>
+
+             <div class="review-card reveal-up">
+            <div class="fb-post-header">
+              <div class="fb-user-left">
+                <div class="fb-avatar-wrap">
+                  <img class="fb-avatar" src="https://randomuser.me/api/portraits/women/22.jpg" alt="Claire Beaumont" loading="lazy" />
+                </div>
+                <div>
+                  <div class="fb-name-row">
+                    <span class="reviewer-name">Claire Beaumont</span>
+                    <span class="verified-tick" title="Verified User">&#10003;</span>
+                  </div>
+                  <div class="reviewer-meta">
+                    <span class="country-pill">&#127467;&#127479; Lyon, France</span>
+                    <span>&middot; 3months</span>
+                  </div>
+                </div>
+              </div>
+              <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            </div>
+            <p class="review-quote">I started small with Ethereum and TRON just to learn how multi-chain wallets work. Everything is clearly labeled so you don't make rookie mistakes.</p>
+            <div class="fb-post-footer">
+              <div class="fb-reactions">&#128077; 93 likes</div>
+              <span>Verified Wallet Holder</span>
+            </div>
+          </div>
+
+          <div class="review-card reveal-up">
+            <div class="fb-post-header">
+              <div class="fb-user-left">
+                <div class="fb-avatar-wrap">
+                  <img class="fb-avatar" src="https://randomuser.me/api/portraits/men/18.jpg" alt="Lukas Schneider" loading="lazy" />
+                  <span class="fb-online-dot"></span>
+                </div>
+                <div>
+                  <div class="fb-name-row">
+                    <span class="reviewer-name">Lukas Schneider</span>
+                    <span class="verified-tick" title="Verified User">&#10003;</span>
+                  </div>
+                  <div class="reviewer-meta">
+                    <span class="country-pill">&#127465;&#127466; Berlin, Germany</span>
+                    <span>&middot; 4months</span>
+                  </div>
+                </div>
+              </div>
+              <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            </div>
+            <p class="review-quote">Receiving client payments in USDT and BTC from abroad used to be stressful. With Coinvera Wallet I just share my QR code and track it live.</p>
+            <div class="fb-post-footer">
+              <div class="fb-reactions">&#128077; &#10084;&#65039; 79 likes</div>
+              <span>Verified Wallet Holder</span>
+            </div>
+          </div>
+
+          <div class="review-card reveal-up">
+            <div class="fb-post-header">
+              <div class="fb-user-left">
+                <div class="fb-avatar-wrap">
+                  <img class="fb-avatar" src="https://randomuser.me/api/portraits/women/51.jpg" alt="Sophie Gallagher" loading="lazy" />
+                </div>
+                <div>
+                  <div class="fb-name-row">
+                    <span class="reviewer-name">Sophie Gallagher</span>
+                    <span class="verified-tick" title="Verified User">&#10003;</span>
+                  </div>
+                  <div class="reviewer-meta">
+                    <span class="country-pill">&#127468;&#127463; Manchester, UK</span>
+                    <span>&middot; 5months</span>
+                  </div>
+                </div>
+              </div>
+              <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            </div>
+            <p class="review-quote">Fast, responsive on mobile browsers, and zero surprise charges. Definitely my favourite wallet for keeping long-term holdings organized.</p>
+            <div class="fb-post-footer">
+              <div class="fb-reactions">&#128077; 66 likes</div>
+              <span>Verified Wallet Holder</span>
+            </div>
+          </div>
+
+          <div class="review-card reveal-up">
+            <div class="fb-post-header">
+              <div class="fb-user-left">
+                <div class="fb-avatar-wrap">
+                  <img class="fb-avatar" src="https://randomuser.me/api/portraits/men/76.jpg" alt="Mateus Silva" loading="lazy" />
+                </div>
+                <div>
+                  <div class="fb-name-row">
+                    <span class="reviewer-name">Mateus Silva</span>
+                    <span class="verified-tick" title="Verified User">&#10003;</span>
+                  </div>
+                  <div class="reviewer-meta">
+                    <span class="country-pill">&#127463;&#127479; S&atilde;o Paulo, Brazil</span>
+                    <span>&middot; 4months</span>
+                  </div>
+                </div>
+              </div>
+              <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            </div>
+            <p class="review-quote">The transaction history export and live price ticker save me a lot of time every week. Smooth experience from day one.</p>
+            <div class="fb-post-footer">
+              <div class="fb-reactions">&#128077; 54 likes</div>
+              <span>Verified Wallet Holder</span>
+            </div>
+          </div>
+
+          <div class="review-card reveal-up">
+            <div class="fb-post-header">
+              <div class="fb-user-left">
+                <div class="fb-avatar-wrap">
+                  <img class="fb-avatar" src="https://randomuser.me/api/portraits/women/39.jpg" alt="Min-Ji Park" loading="lazy" />
+                  <span class="fb-online-dot"></span>
+                </div>
+                <div>
+                  <div class="fb-name-row">
+                    <span class="reviewer-name">Min-Ji Park</span>
+                    <span class="verified-tick" title="Verified User">&#10003;</span>
+                  </div>
+                  <div class="reviewer-meta">
+                    <span class="country-pill">&#127472;&#127479; Seoul, South Korea</span>
+                    <span>&middot; 1month</span>
+                  </div>
+                </div>
+              </div>
+              <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            </div>
+            <p class="review-quote">I use Coinvera Wallet daily to move SOL and ETH between exchanges. Execution speed and interface clarity are top tier.</p>
+            <div class="fb-post-footer">
+              <div class="fb-reactions">&#128077; &#10084;&#65039; 59 likes</div>
+              <span>Verified Wallet Holder</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="section-header reveal-up">
+          <div class="eyebrow">FAQ</div>
+          <h2>Frequently Asked Questions</h2>
+        </div>
+
+        <div class="faq-list reveal-up">
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>How do I create a Coinvera Wallet account?</span>
+              <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer">
+              Click "Get Started Free" or "Create Free Account", enter your full name, email address, phone number, country, and a strong password. Your multi-chain Coinvera Wallet account will be created in under 60 seconds.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>Which cryptocurrencies are supported?</span>
+              <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer">
+              Bitcoin (BTC), Ethereum (ETH), USDT (ERC20/TRC20/BEP20), BNB, TRX, Solana (SOL), LTC, DOGE, MATIC and more.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>Is my wallet secure?</span>
+              <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer">
+              Yes. All accounts use AES-256 encryption, multi-layer authentication, and live security alerts on every account event.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>How do I send or receive crypto?</span>
+              <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer">
+              Log in to your dashboard, tap Send or Receive, choose the coin and network, enter the address and amount, and then confirm.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>Are there fees for transfers?</span>
+              <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer">
+              Network fees depend on the blockchain. The exact fee is shown before you confirm — no hidden charges.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA Banner -->
+    <section class="section">
+      <div class="container">
+        <div class="cta-box reveal-up">
+          <div class="eyebrow">JOIN COINVERA WALLET</div>
+          <h2>Start Your Crypto Journey <span>Today</span></h2>
+          <p>Create a free account in 60 seconds. No credit card required. Secure, fast and built for everyone.</p>
+          <div class="cta-buttons">
+            <button type="button" class="btn-primary" data-open-modal="signup">
+              <span>Create Free Account</span>
+              <span>&rarr;</span>
+            </button>
+            <button type="button" class="btn-secondary" data-open-modal="signin">Sign In to Dashboard</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="#" class="brand">
+            <span class="brand-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+                <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+              </svg>
+            </span>
+            <span>COINVERA WALLET</span>
+          </a>
+          <p class="footer-desc">
+            Your secure, multi-chain crypto wallet. Store, send, receive and track digital assets with confidence.
+          </p>
+          <button type="button" class="btn-primary btn-sm" data-open-modal="signup">
+            <span>Get Started Free</span>
+            <span>&rarr;</span>
+          </button>
+        </div>
+
+        <div>
+          <h4>QUICK LINKS</h4>
+          <ul class="footer-links">
+            <li><a href="#features">Features</a></li>
+            <li><a href="#live-markets">Live Ticker</a></li>
+            <li><a href="#market">Market</a></li>
+            <li><a href="#how-it-works">How It Works</a></li>
+            <li><a href="#faq">FAQ</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>LEGAL</h4>
+          <ul class="footer-links">
+            <li><a href="#privacy" data-toast="Privacy Policy viewed">Privacy Policy</a></li>
+            <li><a href="#terms" data-toast="Terms of Service viewed">Terms of Service</a></li>
+            <li><a href="#features">Learn More</a></li>
+            <li><a href="#contact" data-toast="24/7 Support team ready to assist">Contact Support</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>Copyright &copy; 2026 Coinvera Wallet. All Rights Reserved.</div>
+        <div class="footer-legal-row">
+          <a href="#privacy" data-toast="Privacy Policy viewed">Privacy</a>
+          <a href="#terms" data-toast="Terms of Service viewed">Terms</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Auth Modal (Create Free Account / Sign In) -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="closeModalBtn" aria-label="Close modal">&times;</button>
+
+      <!-- Customer Sign Up Form -->
+      <form id="signupForm" novalidate>
+        <div class="modal-title">Create Free Account</div>
+        <div class="modal-subtitle">Set up your multi-chain Coinvera Wallet in under 60 seconds.</div>
+
+        <div class="form-group">
+          <label class="form-label" for="fullName">FULL NAME</label>
+          <div class="input-wrap">
+            <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <input type="text" id="fullName" placeholder="John Doe" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="emailAddr">EMAIL ADDRESS</label>
+          <div class="input-wrap" id="emailWrap">
+            <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            <input type="email" id="emailAddr" placeholder="you@example.com" required />
+          </div>
+          <div class="field-error-msg" id="emailError">Add a correct email address</div>
+        </div>
+
+           <div class="form-row-2">
+          <div>
+            <label class="form-label" for="phoneNum">PHONE</label>
+            <div class="input-wrap" id="phoneWrap">
+              <svg class="input-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <span class="dial-code-badge" id="dialCodeBadge">+1</span>
+              <input type="tel" id="phoneNum" inputmode="numeric" placeholder="555 0100" required />
+            </div>
+            <div class="field-error-msg" id="phoneError">Add a correct number</div>
+          </div>
+
+          <div>
+            <label class="form-label" for="countryTriggerBtn">COUNTRY</label>
+            <div class="input-wrap">
+              <svg class="input-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              <select id="countrySelect" name="country" style="display:none;">
+                <option value="AFG">Afghanistan</option>
+                <option value="ALB">Albania</option>
+                <option value="DZA">Algeria</option>
+                <option value="AND">Andorra</option>
+                <option value="AGO">Angola</option>
+                <option value="ATG">Antigua and Barbuda</option>
+                <option value="ARG">Argentina</option>
+                <option value="ARM">Armenia</option>
+                <option value="AUS">Australia</option>
+                <option value="AUT">Austria</option>
+                <option value="AZE">Azerbaijan</option>
+                <option value="BHS">Bahamas</option>
+                <option value="BHR">Bahrain</option>
+                <option value="BGD">Bangladesh</option>
+                <option value="BRB">Barbados</option>
+                <option value="BLR">Belarus</option>
+                <option value="BEL">Belgium</option>
+                <option value="BLZ">Belize</option>
+                <option value="BEN">Benin</option>
+                <option value="BTN">Bhutan</option>
+                <option value="BOL">Bolivia</option>
+                <option value="BIH">Bosnia and Herzegovina</option>
+                <option value="BWA">Botswana</option>
+                <option value="BRA">Brazil</option>
+                <option value="BRN">Brunei</option>
+                <option value="BGR">Bulgaria</option>
+                <option value="BFA">Burkina Faso</option>
+                <option value="BDI">Burundi</option>
+                <option value="CPV">Cabo Verde</option>
+                <option value="KHM">Cambodia</option>
+                <option value="CMR">Cameroon</option>
+                <option value="CAN">Canada</option>
+                <option value="CAF">Central African Republic</option>
+                <option value="TCD">Chad</option>
+                <option value="CHL">Chile</option>
+                <option value="CHN">China</option>
+                <option value="COL">Colombia</option>
+                <option value="COM">Comoros</option>
+                <option value="COG">Congo</option>
+                <option value="CRI">Costa Rica</option>
+                <option value="HRV">Croatia</option>
+                <option value="CUB">Cuba</option>
+                <option value="CYP">Cyprus</option>
+                <option value="CZE">Czech Republic</option>
+                <option value="DNK">Denmark</option>
+                <option value="DJI">Djibouti</option>
+                <option value="DMA">Dominica</option>
+                <option value="DOM">Dominican Republic</option>
+                <option value="ECU">Ecuador</option>
+                <option value="EGY">Egypt</option>
+                <option value="SLV">El Salvador</option>
+                <option value="GNQ">Equatorial Guinea</option>
+                <option value="ERI">Eritrea</option>
+                <option value="EST">Estonia</option>
+                <option value="SWZ">Eswatini</option>
+                <option value="ETH">Ethiopia</option>
+                <option value="FJI">Fiji</option>
+                <option value="FIN">Finland</option>
+                <option value="FRA">France</option>
+                <option value="GAB">Gabon</option>
+                <option value="GMB">Gambia</option>
+                <option value="GEO">Georgia</option>
+                <option value="DEU">Germany</option>
+                <option value="GHA">Ghana</option>
+                <option value="GRC">Greece</option>
+                <option value="GRD">Grenada</option>
+                <option value="GTM">Guatemala</option>
+                <option value="GIN">Guinea</option>
+                <option value="GNB">Guinea-Bissau</option>
+                <option value="GUY">Guyana</option>
+                <option value="HTI">Haiti</option>
+                <option value="HND">Honduras</option>
+                <option value="HUN">Hungary</option>
+                <option value="ISL">Iceland</option>
+                <option value="IND">India</option>
+                <option value="IDN">Indonesia</option>
+                <option value="IRN">Iran</option>
+                <option value="IRQ">Iraq</option>
+                <option value="IRL">Ireland</option>
+                <option value="ISR">Israel</option>
+                <option value="ITA">Italy</option>
+                <option value="JAM">Jamaica</option>
+                <option value="JPN">Japan</option>
+                <option value="JOR">Jordan</option>
+                <option value="KAZ">Kazakhstan</option>
+                <option value="KEN">Kenya</option>
+                <option value="KIR">Kiribati</option>
+                <option value="PRK">Korea, North</option>
+                <option value="KOR">Korea, South</option>
+                <option value="KWT">Kuwait</option>
+                <option value="KGZ">Kyrgyzstan</option>
+                <option value="LAO">Laos</option>
+                <option value="LVA">Latvia</option>
+                <option value="LBN">Lebanon</option>
+                <option value="LSO">Lesotho</option>
+                <option value="LBR">Liberia</option>
+                <option value="LBY">Libya</option>
+                <option value="LIE">Liechtenstein</option>
+                <option value="LTU">Lithuania</option>
+                <option value="LUX">Luxembourg</option>
+                <option value="MDG">Madagascar</option>
+                <option value="MWI">Malawi</option>
+                <option value="MYS">Malaysia</option>
+                <option value="MDV">Maldives</option>
+                <option value="MLI">Mali</option>
+                <option value="MLT">Malta</option>
+                <option value="MHL">Marshall Islands</option>
+                <option value="MRT">Mauritania</option>
+                <option value="MUS">Mauritius</option>
+                <option value="MEX">Mexico</option>
+                <option value="FSM">Micronesia</option>
+                <option value="MDA">Moldova</option>
+                <option value="MCO">Monaco</option>
+                <option value="MNG">Mongolia</option>
+                <option value="MNE">Montenegro</option>
+                <option value="MAR">Morocco</option>
+                <option value="MOZ">Mozambique</option>
+                <option value="MMR">Myanmar</option>
+                <option value="NAM">Namibia</option>
+                <option value="NRU">Nauru</option>
+                <option value="NPL">Nepal</option>
+                <option value="NLD">Netherlands</option>
+                <option value="NZL">New Zealand</option>
+                <option value="NIC">Nicaragua</option>
+                <option value="NER">Niger</option>
+                <option value="NGA">Nigeria</option>
+                <option value="MKD">North Macedonia</option>
+                <option value="NOR">Norway</option>
+                <option value="OMN">Oman</option>
+                <option value="PAK">Pakistan</option>
+                <option value="PLW">Palau</option>
+                <option value="PSE">Palestine</option>
+                <option value="PAN">Panama</option>
+                <option value="PNG">Papua New Guinea</option>
+                <option value="PRY">Paraguay</option>
+                <option value="PER">Peru</option>
+                <option value="PHL">Philippines</option>
+                <option value="POL">Poland</option>
+                <option value="PRT">Portugal</option>
+                <option value="QAT">Qatar</option>
+                <option value="ROU">Romania</option>
+                <option value="RUS">Russia</option>
+                <option value="RWA">Rwanda</option>
+                <option value="KNA">Saint Kitts and Nevis</option>
+                <option value="LCA">Saint Lucia</option>
+                <option value="VCT">Saint Vincent and the Grenadines</option>
+                <option value="WSM">Samoa</option>
+                <option value="SMR">San Marino</option>
+                <option value="STP">Sao Tome and Principe</option>
+                <option value="SAU">Saudi Arabia</option>
+                <option value="SEN">Senegal</option>
+                <option value="SRB">Serbia</option>
+                <option value="SYC">Seychelles</option>
+                <option value="SLE">Sierra Leone</option>
+                <option value="SGP">Singapore</option>
+                <option value="SVK">Slovakia</option>
+                <option value="SVN">Slovenia</option>
+                <option value="SLB">Solomon Islands</option>
+                <option value="SOM">Somalia</option>
+                <option value="ZAF">South Africa</option>
+                <option value="SSD">South Sudan</option>
+                <option value="ESP">Spain</option>
+                <option value="LKA">Sri Lanka</option>
+                <option value="SDN">Sudan</option>
+                <option value="SUR">Suriname</option>
+                <option value="SWE">Sweden</option>
+                <option value="CHE">Switzerland</option>
+                <option value="SYR">Syria</option>
+                <option value="TWN">Taiwan</option>
+                <option value="TJK">Tajikistan</option>
+                <option value="TZA">Tanzania</option>
+                <option value="THA">Thailand</option>
+                <option value="TLS">Timor-Leste</option>
+                <option value="TGO">Togo</option>
+                <option value="TON">Tonga</option>
+                <option value="TTO">Trinidad and Tobago</option>
+                <option value="TUN">Tunisia</option>
+                <option value="TUR">Turkey</option>
+                <option value="TKM">Turkmenistan</option>
+                <option value="TUV">Tuvalu</option>
+                <option value="UGA">Uganda</option>
+                <option value="UKR">Ukraine</option>
+                <option value="ARE">United Arab Emirates</option>
+                <option value="GBR">United Kingdom</option>
+                <option value="USA" selected>USA</option>
+                <option value="URY">Uruguay</option>
+                <option value="UZB">Uzbekistan</option>
+                <option value="VUT">Vanuatu</option>
+                <option value="VAT">Vatican City</option>
+                <option value="VEN">Venezuela</option>
+                <option value="VNM">Vietnam</option>
+                <option value="YEM">Yemen</option>
+                <option value="ZMB">Zambia</option>
+                <option value="ZWE">Zimbabwe</option>
+              </select>
+              <button type="button" class="country-trigger" id="countryTriggerBtn">
+                <span class="country-trigger-text" id="countryTriggerLabel">USA</span>
+                <span style="color:#60a5fa;font-size:0.75rem;">&#9662;</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="signupPass">PASSWORD</label>
+          <div class="input-wrap">
+            <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <input type="password" id="signupPass" placeholder="Create a strong password" required />
+            <button type="button" class="toggle-pass" aria-label="Toggle password" data-toggle-pass="signupPass">&#128065;</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="confirmPass">CONFIRM PASSWORD</label>
+          <div class="input-wrap">
+            <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <input type="password" id="confirmPass" placeholder="Repeat your password" required />
+            <button type="button" class="toggle-pass" aria-label="Toggle password" data-toggle-pass="confirmPass">&#128065;</button>
+          </div>
+        </div>
+
+           <button type="submit" class="btn-primary" id="signupSubmitBtn" style="width: 100%; margin-top: 6px;">
+          <span>Create Free Account</span>
+          <span>&rarr;</span>
+        </button>
+
+        <div class="form-terms">
+          By creating an account you agree to our <a href="#terms" data-close-modal="true">Terms</a> and <a href="#privacy" data-close-modal="true">Privacy Policy</a>.
+        </div>
+
+        <div class="form-switch">
+          Already have an account? <button type="button" data-open-modal="signin">Sign In</button>
+        </div>
+      </form>
+
+      <!-- Sign In Form (Customer -> dashboard.html | Admin -> admin.html) -->
+      <form id="signinForm" style="display: none;" novalidate>
+        <div class="modal-title">Sign In</div>
+        <div class="modal-subtitle">Sign in as a customer to access your wallet dashboard, or use admin credentials to open the admin panel.</div>
+
+        <div class="form-group">
+          <label class="form-label" for="signinEmail">EMAIL ADDRESS</label>
+          <div class="input-wrap" id="signinEmailWrap">
+            <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            <input type="email" id="signinEmail" placeholder="you@example.com" required />
+          </div>
+          <div class="field-error-msg" id="signinEmailError">Add a correct email address</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="signinPass">PASSWORD</label>
+          <div class="input-wrap" id="signinPassWrap">
+            <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <input type="password" id="signinPass" placeholder="Enter your password" required />
+            <button type="button" class="toggle-pass" aria-label="Toggle password" data-toggle-pass="signinPass">&#128065;</button>
+          </div>
+          <div class="field-error-msg" id="signinPassError">Enter your password</div>
+        </div>
+
+        <button type="submit" class="btn-primary" id="signinSubmitBtn" style="width: 100%; margin-top: 8px;">
+          <span>Sign In</span>
+          <span>&rarr;</span>
+        </button>
+
+        <div class="form-switch">
+          Don't have a customer account? <button type="button" data-open-modal="signup">Get Started Free</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Blue Card Country Selector Modal -->
+  <div class="country-card-overlay" id="countryCardOverlay">
+    <div class="country-blue-card" role="dialog" aria-modal="true" aria-labelledby="countryCardTitle">
+      <div class="country-blue-header">
+        <span class="country-blue-title" id="countryCardTitle">Select Country (A – Z)</span>
+        <button type="button" class="country-blue-close" id="closeCountryCardBtn" aria-label="Close country list">&times;</button>
+      </div>
+      <div class="country-blue-list" id="countryBlueList"></div>
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Firebase Compat SDKs (Browser-ready without bundler) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    const COINVERA_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCQbTJ2bifOQTL1tsuHBNRamDCQVsi595c",
+      authDomain: "coinvera-wallet-e7483.firebaseapp.com",
+      projectId: "coinvera-wallet-e7483",
+      storageBucket: "coinvera-wallet-e7483.firebasestorage.app",
+      messagingSenderId: "912031246683",
+      appId: "1:912031246683:web:94e70a5e8ba2076420d27e",
+      measurementId: "G-EY297X5NT0"
+    };
+
+    let fbAuth = null;
+    let fbDb = null;
+    try {
+      if (window.firebase) {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(COINVERA_FIREBASE_CONFIG);
+        }
+        fbAuth = firebase.auth();
+        fbDb = firebase.firestore();
+      }
+    } catch (_fbErr) {
+      // Fallback to localStorage if offline or blocked
+    }
+
+    const STORAGE_KEYS = {
+      users: 'coinvera_registered_customers',
+      legacyUsers: 'coinvera_users',
+      currentUser: 'coinvera_current_user',
+      activeUser: 'coinvera_active_user',
+      adminSession: 'coinvera_admin_session',
+      balances: 'coinvera_customer_balances',
+      savedSignin: 'coinvera_saved_signin'
+    };
+
+    const ADMIN_EMAIL = 'coinvera@gmail.com';
+    const ADMIN_PASS = '@admincoin';
+
+    /** @type {number | undefined} */
+    let toastTimer;
+
+    /** @type {Record<string, [string, number, number]>} */
+    const COUNTRY_PHONE_RULES = {
+      AFG: ['+93', 9, 9], ALB: ['+355', 9, 9], DZA: ['+213', 9, 9], AND: ['+376', 6, 9],
+      AGO: ['+244', 9, 9], ATG: ['+1-268', 7, 7], ARG: ['+54', 10, 11], ARM: ['+374', 8, 8],
+      AUS: ['+61', 9, 9], AUT: ['+43', 10, 11], AZE: ['+994', 9, 9], BHS: ['+1-242', 7, 7],
+      BHR: ['+973', 8, 8], BGD: ['+880', 10, 10], BRB: ['+1-246', 7, 7], BLR: ['+375', 9, 9],
+      BEL: ['+32', 9, 9], BLZ: ['+501', 7, 7], BEN: ['+229', 8, 10], BTN: ['+975', 8, 8],
+      BOL: ['+591', 8, 8], BIH: ['+387', 8, 9], BWA: ['+267', 7, 8], BRA: ['+55', 10, 11],
+      BRN: ['+673', 7, 7], BGR: ['+359', 9, 9], BFA: ['+226', 8, 8], BDI: ['+257', 8, 8],
+      CPV: ['+238', 7, 7], KHM: ['+855', 8, 9], CMR: ['+237', 9, 9], CAN: ['+1', 10, 10],
+      CAF: ['+236', 8, 8], TCD: ['+235', 8, 8], CHL: ['+56', 9, 9], CHN: ['+86', 11, 11],
+      COL: ['+57', 10, 10], COM: ['+269', 7, 7], COG: ['+242', 9, 9], CRI: ['+506', 8, 8],
+      HRV: ['+385', 8, 9], CUB: ['+53', 8, 8], CYP: ['+357', 8, 8], CZE: ['+420', 9, 9],
+      DNK: ['+45', 8, 8], DJI: ['+253', 8, 8], DMA: ['+1-767', 7, 7], DOM: ['+1-809', 7, 10],
+      ECU: ['+593', 9, 9], EGY: ['+20', 10, 10], SLV: ['+503', 8, 8], GNQ: ['+240', 9, 9],
+      ERI: ['+291', 7, 7], EST: ['+372', 7, 8], SWZ: ['+268', 8, 8], ETH: ['+251', 9, 9],
+      FJI: ['+679', 7, 7], FIN: ['+358', 9, 10], FRA: ['+33', 9, 9], GAB: ['+241', 7, 8],
+      GMB: ['+220', 7, 7], GEO: ['+995', 9, 9], DEU: ['+49', 10, 11], GHA: ['+233', 9, 9],
+      GRC: ['+30', 10, 10], GRD: ['+1-473', 7, 7], GTM: ['+502', 8, 8], GIN: ['+224', 9, 9],
+      GNB: ['+245', 9, 9], GUY: ['+592', 7, 7], HTI: ['+509', 8, 8], HND: ['+504', 8, 8],
+      HUN: ['+36', 9, 9], ISL: ['+354', 7, 7], IND: ['+91', 10, 10], IDN: ['+62', 9, 12],
+      IRN: ['+98', 10, 10], IRQ: ['+964', 10, 10], IRL: ['+353', 9, 9], ISR: ['+972', 9, 9],
+      ITA: ['+39', 9, 10], JAM: ['+1-876', 7, 7], JPN: ['+81', 10, 10], JOR: ['+962', 9, 9],
+      KAZ: ['+7', 10, 10], KEN: ['+254', 9, 9], KIR: ['+686', 8, 8], PRK: ['+850', 8, 10],
+      KOR: ['+82', 9, 10], KWT: ['+965', 8, 8], KGZ: ['+996', 9, 9], LAO: ['+856', 9, 10],
+      LVA: ['+371', 8, 8], LBN: ['+961', 7, 8], LSO: ['+266', 8, 8], LBR: ['+231', 7, 9],
+      LBY: ['+218', 9, 9], LIE: ['+423', 7, 9], LTU: ['+370', 8, 8], LUX: ['+352', 9, 9],
+      MDG: ['+261', 9, 9], MWI: ['+265', 9, 9], MYS: ['+60', 9, 10], MDV: ['+960', 7, 7],
+      MLI: ['+223', 8, 8], MLT: ['+356', 8, 8], MHL: ['+692', 7, 7], MRT: ['+222', 8, 8],
+      MUS: ['+230', 8, 8], MEX: ['+52', 10, 10], FSM: ['+691', 7, 7], MDA: ['+373', 8, 8],
+      MCO: ['+377', 8, 9], MNG: ['+976', 8, 8], MNE: ['+382', 8, 8], MAR: ['+212', 9, 9],
+      MOZ: ['+258', 9, 9], MMR: ['+95', 8, 10], NAM: ['+264', 9, 9], NRU: ['+674', 7, 7],
+      NPL: ['+977', 10, 10], NLD: ['+31', 9, 9], NZL: ['+64', 8, 10], NIC: ['+505', 8, 8],
+      NER: ['+227', 8, 8], NGA: ['+234', 10, 10], MKD: ['+389', 8, 8], NOR: ['+47', 8, 8],
+      OMN: ['+968', 8, 8], PAK: ['+92', 10, 10], PLW: ['+680', 7, 7], PSE: ['+970', 9, 9],
+      PAN: ['+507', 8, 8], PNG: ['+675', 8, 8], PRY: ['+595', 9, 9], PER: ['+51', 9, 9],
+      PHL: ['+63', 10, 10], POL: ['+48', 9, 9], PRT: ['+351', 9, 9], QAT: ['+974', 8, 8],
+      ROU: ['+40', 9, 9], RUS: ['+7', 10, 10], RWA: ['+250', 9, 9], KNA: ['+1-869', 7, 7],
+      LCA: ['+1-758', 7, 7], VCT: ['+1-784', 7, 7], WSM: ['+685', 7, 7], SMR: ['+378', 8, 10],
+      STP: ['+239', 7, 7], SAU: ['+966', 9, 9], SEN: ['+221', 9, 9], SRB: ['+381', 8, 9],
+      SYC: ['+248', 7, 7], SLE: ['+232', 8, 8], SGP: ['+65', 8, 8], SVK: ['+421', 9, 9],
+      SVN: ['+386', 8, 8], SLB: ['+677', 7, 7], SOM: ['+252', 8, 9], ZAF: ['+27', 9, 9],
+      SSD: ['+211', 9, 9], ESP: ['+34', 9, 9], LKA: ['+94', 9, 9], SDN: ['+249', 9, 9],
+      SUR: ['+597', 7, 7], SWE: ['+46', 9, 9], CHE: ['+41', 9, 9], SYR: ['+963', 9, 9],
+      TWN: ['+886', 9, 9], TJK: ['+992', 9, 9], TZA: ['+255', 9, 9], THA: ['+66', 9, 9],
+      TLS: ['+670', 7, 8], TGO: ['+228', 8, 8], TON: ['+676', 7, 7], TTO: ['+1-868', 7, 7],
+      TUN: ['+216', 8, 8], TUR: ['+90', 10, 10], TKM: ['+993', 8, 8], TUV: ['+688', 6, 7],
+      UGA: ['+256', 9, 9], UKR: ['+380', 9, 9], ARE: ['+971', 9, 9], GBR: ['+44', 10, 10],
+      USA: ['+1', 10, 10], URY: ['+598', 8, 8], UZB: ['+998', 9, 9], VUT: ['+678', 7, 7],
+      VAT: ['+379', 9, 10], VEN: ['+58', 10, 10], VNM: ['+84', 9, 10], YEM: ['+967', 9, 9],
+      ZMB: ['+260', 9, 9], ZWE: ['+263', 9, 9]
+    };
+
+    /** @returns {Array<Record<string, any>>} */
+    function getStoredCustomers() {
+      try {
+        const primary = JSON.parse(localStorage.getItem(STORAGE_KEYS.users) || '[]');
+        const legacy = JSON.parse(localStorage.getItem(STORAGE_KEYS.legacyUsers) || '[]');
+        const map = new Map();
+        [...primary, ...legacy].forEach((u) => {
+          if (u && u.email) {
+            map.set(String(u.email).toLowerCase(), u);
+          }
+        });
+        return Array.from(map.values());
+      } catch (_err) {
+        return [];
+      }
+    }
+
+       /** @param {Array<Record<string, any>>} users */
+    function saveStoredCustomers(users) {
+      localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(users));
+      localStorage.setItem(STORAGE_KEYS.legacyUsers, JSON.stringify(users));
+    }
+
+    /** @param {string} email @param {string} password */
+    function saveCustomerSigninDetails(email, password) {
+      const normalizedEmail = String(email || '').trim().toLowerCase();
+      if (!normalizedEmail || normalizedEmail === ADMIN_EMAIL) return;
+      const details = {
+        email: normalizedEmail,
+        password: String(password || ''),
+        savedAt: Date.now()
+      };
+      localStorage.setItem(STORAGE_KEYS.savedSignin, JSON.stringify(details));
+    }
+
+    function applySavedSigninDetails() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.savedSignin);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        const emailEl = /** @type {HTMLInputElement | null} */ (document.getElementById('signinEmail'));
+        const passEl = /** @type {HTMLInputElement | null} */ (document.getElementById('signinPass'));
+        if (saved && saved.email && emailEl && !emailEl.value) {
+          emailEl.value = String(saved.email);
+        }
+        if (saved && saved.password && passEl && !passEl.value) {
+          passEl.value = String(saved.password);
+        }
+      } catch (_err) {
+        // Ignore malformed saved sign-in data
+      }
+    }
+
+    /** @param {Record<string, any>} customerObj */
+    async function syncCustomerToFirestore(customerObj) {
+      if (!fbDb || !customerObj || !customerObj.email) return;
+      const docId = String(customerObj.email).trim().toLowerCase();
+      try {
+        await fbDb.collection('customers').doc(docId).set({
+          id: customerObj.id || Date.now(),
+          uid: customerObj.uid || '',
+          name: customerObj.name || docId.split('@')[0],
+          email: docId,
+          phone: customerObj.phone || '',
+          country: customerObj.country || 'USA',
+          location: customerObj.location || `${customerObj.country || 'Global'} · Live Online`,
+          lastActive: customerObj.lastActive || new Date().toLocaleString(),
+          online: true,
+          role: 'customer',
+          wallets: customerObj.wallets || {},
+          balances: customerObj.balances || { USDT: 0, BTC: 0, ETH: 0, BNB: 0, LTC: 0, TRX: 0 },
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (_e) {
+        // Ignore Firestore network error so local session still works
+      }
+    }
+
+    function showToast(msg = '') {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.add('show');
+      if (toastTimer !== undefined) {
+        clearTimeout(toastTimer);
+      }
+      toastTimer = window.setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    function updateDialCodeForCountry(countryCode = 'USA') {
+      const badge = document.getElementById('dialCodeBadge');
+      const phoneInput = /** @type {HTMLInputElement | null} */ (document.getElementById('phoneNum'));
+      const rule = COUNTRY_PHONE_RULES[countryCode] || ['+1', 10, 10];
+      if (badge) {
+        badge.textContent = rule[0];
+      }
+      if (phoneInput && phoneInput.value.trim().length > 0) {
+        validatePhoneField();
+      }
+    }
+
+    function validatePhoneField() {
+      const selectEl = /** @type {HTMLSelectElement | null} */ (document.getElementById('countrySelect'));
+      const phoneInput = /** @type {HTMLInputElement | null} */ (document.getElementById('phoneNum'));
+      const phoneWrap = document.getElementById('phoneWrap');
+      const phoneErr = document.getElementById('phoneError');
+      if (!selectEl || !phoneInput || !phoneWrap || !phoneErr) return true;
+
+      const rule = COUNTRY_PHONE_RULES[selectEl.value] || ['+1', 10, 10];
+      const minDigits = rule[1];
+      const maxDigits = rule[2];
+      let digits = phoneInput.value.replace(/\D/g, '');
+      if (digits.startsWith('0') && digits.length === maxDigits + 1) {
+        digits = digits.slice(1);
+      }
+
+      const isValid = digits.length >= minDigits && digits.length <= maxDigits;
+      phoneWrap.classList.toggle('input-error', !isValid);
+      phoneErr.classList.toggle('visible', !isValid);
+      return isValid;
+    }
+
+    function validateEmailField(inputId = '', wrapId = '', errId = '') {
+      const emailInput = /** @type {HTMLInputElement | null} */ (document.getElementById(inputId));
+      const emailWrap = document.getElementById(wrapId);
+      const emailErr = document.getElementById(errId);
+      if (!emailInput || !emailWrap || !emailErr) return true;
+
+      const val = emailInput.value.trim();
+      const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+      const isValid = emailPattern.test(val);
+
+      emailWrap.classList.toggle('input-error', !isValid);
+      emailErr.classList.toggle('visible', !isValid);
+      return isValid;
+    }
+
+    function toggleDrawer(open = false) {
+      const drawer = document.getElementById('mobileDrawer');
+      if (drawer) {
+        drawer.classList.toggle('open', open);
+      }
+    }
+
+    function openModal(mode = 'signup') {
+      const modal = document.getElementById('authModal');
+      const signupForm = document.getElementById('signupForm');
+      const signinForm = document.getElementById('signinForm');
+      if (!modal || !signupForm || !signinForm) return;
+
+      const passWrap = document.getElementById('signinPassWrap');
+      const passErr = document.getElementById('signinPassError');
+      const emailWrap = document.getElementById('signinEmailWrap');
+      const emailErr = document.getElementById('signinEmailError');
+      if (passWrap) passWrap.classList.remove('input-error');
+      if (passErr) passErr.classList.remove('visible');
+      if (emailWrap) emailWrap.classList.remove('input-error');
+      if (emailErr) emailErr.classList.remove('visible');
+
+      if (mode === 'signin') {
+        applySavedSigninDetails();
+        signupForm.style.display = 'none';
+        signinForm.style.display = 'block';
+      } else {
+        signupForm.style.display = 'block';
+        signinForm.style.display = 'none';
+      }
+      modal.classList.add('open');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('authModal');
+      if (modal) {
+        modal.classList.remove('open');
+      }
+    }
+
+    function renderBlueCountryList() {
+      const selectEl = /** @type {HTMLSelectElement | null} */ (document.getElementById('countrySelect'));
+      const listEl = document.getElementById('countryBlueList');
+      const labelEl = document.getElementById('countryTriggerLabel');
+      if (!selectEl || !listEl) return;
+
+      listEl.innerHTML = '';
+      Array.from(selectEl.options).forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'country-blue-item' + (opt.value === selectEl.value ? ' selected' : '');
+        btn.dataset.val = opt.value;
+
+        const nameSpan = document.createElement('span');
+        nameSpan.textContent = opt.textContent || '';
+
+        const radioSpan = document.createElement('span');
+        radioSpan.className = 'country-radio';
+
+        btn.appendChild(nameSpan);
+        btn.appendChild(radioSpan);
+
+        btn.addEventListener('click', () => {
+          selectEl.value = opt.value;
+          if (labelEl) {
+            labelEl.textContent = opt.textContent || 'USA';
+          }
+          updateDialCodeForCountry(opt.value);
+          closeCountryCard();
+        });
+
+        listEl.appendChild(btn);
+      });
+    }
+
+    function openCountryCard() {
+      renderBlueCountryList();
+      const overlay = document.getElementById('countryCardOverlay');
+      if (!overlay) return;
+      overlay.classList.add('open');
+      const selectedBtn = overlay.querySelector('.country-blue-item.selected');
+      if (selectedBtn) {
+        selectedBtn.scrollIntoView({ block: 'center' });
+      }
+    }
+
+    function closeCountryCard() {
+      const overlay = document.getElementById('countryCardOverlay');
+      if (overlay) {
+        overlay.classList.remove('open');
+      }
+    }
+
+    function togglePassword(inputId = '') {
+      const input = /** @type {HTMLInputElement | null} */ (document.getElementById(inputId));
+      if (input) {
+        input.type = input.type === 'password' ? 'text' : 'password';
+      }
+    }
+
+    /** @param {HTMLElement | null} btn */
+    function toggleFaq(btn = null) {
+      if (!btn || !btn.parentElement) return;
+      const item = btn.parentElement;
+      const wasActive = item.classList.contains('active');
+      document.querySelectorAll('.faq-item').forEach((el) => el.classList.remove('active'));
+      if (!wasActive) {
+        item.classList.add('active');
+      }
+    }
+
+    /** @param {string} seed */
+    function generateCustomerWalletAddresses(seed) {
+      const clean = String(seed || '').replace(/[^a-zA-Z0-9]/g, '').padEnd(32, '8f3a9c4b2e1d7f6a');
+      const hex = Array.from(clean).map((c) => c.charCodeAt(0).toString(16)).join('').slice(0, 38).padEnd(38, 'a1b2c3d4');
+      return {
+        USDT: 'T' + clean.slice(0, 33).toUpperCase(),
+        BTC: 'bc1q' + clean.toLowerCase().slice(0, 38),
+        ETH: '0x' + hex.slice(0, 40),
+        BNB: '0x' + hex.slice(2, 42).padEnd(40, '9'),
+        LTC: 'ltc1q' + clean.toLowerCase().slice(0, 38),
+        TRX: 'T' + clean.slice(0, 33).toUpperCase()
+      };
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderBlueCountryList();
+      updateDialCodeForCountry('USA');
+      applySavedSigninDetails();
+
+      const openDrawerBtn = document.getElementById('openDrawerBtn');
+      const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+      const countryTriggerBtn = document.getElementById('countryTriggerBtn');
+      const closeCountryCardBtn = document.getElementById('closeCountryCardBtn');
+
+      if (openDrawerBtn) openDrawerBtn.addEventListener('click', () => toggleDrawer(true));
+      if (closeDrawerBtn) closeDrawerBtn.addEventListener('click', () => toggleDrawer(false));
+      if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
+      if (countryTriggerBtn) countryTriggerBtn.addEventListener('click', openCountryCard);
+      if (closeCountryCardBtn) closeCountryCardBtn.addEventListener('click', closeCountryCard);
+
+      document.querySelectorAll('#mobileDrawerLinks a').forEach((link) => {
+        link.addEventListener('click', () => toggleDrawer(false));
+      });
+
+      document.querySelectorAll('[data-open-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (btn.getAttribute('data-close-drawer') === 'true') {
+            toggleDrawer(false);
+          }
+          const mode = btn.getAttribute('data-open-modal') === 'signin' ? 'signin' : 'signup';
+          openModal(mode);
+        });
+      });
+
+      document.querySelectorAll('[data-close-modal="true"]').forEach((el) => {
+        el.addEventListener('click', closeModal);
+      });
+
+      document.querySelectorAll('[data-toggle-pass]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-toggle-pass');
+          if (targetId) togglePassword(targetId);
+        });
+      });
+
+      document.querySelectorAll('.faq-question').forEach((btn) => {
+        btn.addEventListener('click', () => toggleFaq(/** @type {HTMLElement} */ (btn)));
+      });
+
+      const emailInput = document.getElementById('emailAddr');
+      if (emailInput) {
+        emailInput.addEventListener('input', () => validateEmailField('emailAddr', 'emailWrap', 'emailError'));
+        emailInput.addEventListener('blur', () => validateEmailField('emailAddr', 'emailWrap', 'emailError'));
+      }
+
+      const signinEmailInput = document.getElementById('signinEmail');
+      if (signinEmailInput) {
+        signinEmailInput.addEventListener('input', () => validateEmailField('signinEmail', 'signinEmailWrap', 'signinEmailError'));
+        signinEmailInput.addEventListener('blur', () => validateEmailField('signinEmail', 'signinEmailWrap', 'signinEmailError'));
+      }
+
+      const signinPassInput = document.getElementById('signinPass');
+      if (signinPassInput) {
+        signinPassInput.addEventListener('input', () => {
+          const w = document.getElementById('signinPassWrap');
+          const e = document.getElementById('signinPassError');
+          if (w) w.classList.remove('input-error');
+          if (e) e.classList.remove('visible');
+        });
+      }
+
+      const phoneInput = /** @type {HTMLInputElement | null} */ (document.getElementById('phoneNum'));
+      if (phoneInput) {
+        phoneInput.addEventListener('input', () => {
+          phoneInput.value = phoneInput.value.replace(/[^\d\s-]/g, '');
+          validatePhoneField();
+        });
+        phoneInput.addEventListener('blur', () => validatePhoneField());
+      }
+
+      const authModal = document.getElementById('authModal');
+      if (authModal) {
+        authModal.addEventListener('click', (e) => {
+          if (e.target === authModal) {
+            closeModal();
+          }
+        });
+      }
+
+      const countryOverlay = document.getElementById('countryCardOverlay');
+      if (countryOverlay) {
+        countryOverlay.addEventListener('click', (e) => {
+          if (e.target === countryOverlay) {
+            closeCountryCard();
+          }
+        });
+      }
+
+      // Customer Registration -> Firebase Auth + Firestore + localStorage -> dashboard.html
+      const signupForm = document.getElementById('signupForm');
+      const signupBtn = /** @type {HTMLButtonElement | null} */ (document.getElementById('signupSubmitBtn'));
+      if (signupForm) {
+        signupForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const okEmail = validateEmailField('emailAddr', 'emailWrap', 'emailError');
+          const okPhone = validatePhoneField();
+          if (!okEmail || !okPhone) {
+            return;
+          }
+
+          const fullNameEl = /** @type {HTMLInputElement | null} */ (document.getElementById('fullName'));
+          const emailEl = /** @type {HTMLInputElement | null} */ (document.getElementById('emailAddr'));
+          const phoneEl = /** @type {HTMLInputElement | null} */ (document.getElementById('phoneNum'));
+          const dialBadge = document.getElementById('dialCodeBadge');
+          const countryLabel = document.getElementById('countryTriggerLabel');
+          const p1 = /** @type {HTMLInputElement | null} */ (document.getElementById('signupPass'));
+          const p2 = /** @type {HTMLInputElement | null} */ (document.getElementById('confirmPass'));
+
+          const emailVal = emailEl ? emailEl.value.trim().toLowerCase() : '';
+          if (emailVal === ADMIN_EMAIL) {
+            showToast('Admin account cannot register as a customer.');
+            return;
+          }
+
+          if (!p1 || !p1.value || p1.value.length < 6) {
+            showToast('Password must be at least 6 characters.');
+            return;
+          }
+          if (p2 && p1.value !== p2.value) {
+            showToast('Passwords do not match.');
+            return;
+          }
+
+          const users = getStoredCustomers();
+          const alreadyExists = users.some((u) => String(u.email || '').toLowerCase() === emailVal);
+          if (alreadyExists) {
+            showToast('Email already registered.');
+            return;
+          }
+
+          if (signupBtn) {
+            signupBtn.disabled = true;
+            signupBtn.innerHTML = '<span>Creating Account...</span>';
+          }
+
+          if (fbAuth) {
+            try {
+              await fbAuth.createUserWithEmailAndPassword(emailVal, p1.value);
+            } catch (authErr) {
+              if (authErr && authErr.code === 'auth/email-already-in-use') {
+                if (signupBtn) {
+                  signupBtn.disabled = false;
+                  signupBtn.innerHTML = '<span>Create Free Account</span><span>&rarr;</span>';
+                }
+                showToast('Email already registered.');
+                return;
+              }
+            }
+          }
+
+          const rawName = fullNameEl ? fullNameEl.value.trim() : '';
+          const dialCode = dialBadge ? dialBadge.textContent || '' : '';
+          const phoneDigits = phoneEl ? phoneEl.value.trim() : '';
+          const countryName = countryLabel ? countryLabel.textContent || 'USA' : 'USA';
+          const uid = 'CV-' + Date.now().toString(36).toUpperCase();
+          const defaultBalances = { USDT: 0, BTC: 0, ETH: 0, BNB: 0, LTC: 0, TRX: 0 };
+
+          const newCustomer = {
+            id: Date.now(),
+            uid,
+            name: rawName || emailVal.split('@')[0],
+            email: emailVal,
+            password: p1.value,
+            phone: `${dialCode} ${phoneDigits}`.trim(),
+            country: countryName,
+            location: `${countryName} · Live Online`,
+            lastActive: new Date().toLocaleString(),
+            online: true,
+            role: 'customer',
+            wallets: generateCustomerWalletAddresses(emailVal + uid),
+            balances: defaultBalances
+          };
+
+          users.push(newCustomer);
+          saveStoredCustomers(users);
+          saveCustomerSigninDetails(emailVal, p1.value);
+
+          const allBalances = JSON.parse(localStorage.getItem(STORAGE_KEYS.balances) || '{}');
+          allBalances[emailVal] = defaultBalances;
+          localStorage.setItem(STORAGE_KEYS.balances, JSON.stringify(allBalances));
+
+          localStorage.removeItem(STORAGE_KEYS.adminSession);
+          localStorage.setItem(STORAGE_KEYS.currentUser, JSON.stringify(newCustomer));
+          localStorage.setItem(STORAGE_KEYS.activeUser, JSON.stringify(newCustomer));
+
+          await syncCustomerToFirestore(newCustomer);
+
+          if (signupBtn) {
+            signupBtn.innerHTML = '<span>Opening Dashboard...</span>';
+          }
+
+          window.location.replace('dashboard.html');
+        });
+      }
+
+      // Sign In -> Admin (admin.html) or Customer (dashboard.html) with Firebase Auth + Firestore
+      const signinForm = document.getElementById('signinForm');
+      const signinBtn = /** @type {HTMLButtonElement | null} */ (document.getElementById('signinSubmitBtn'));
+      if (signinForm) {
+        signinForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const okSignEmail = validateEmailField('signinEmail', 'signinEmailWrap', 'signinEmailError');
+          if (!okSignEmail) {
+            return;
+          }
+
+          const emailInputEl = /** @type {HTMLInputElement | null} */ (document.getElementById('signinEmail'));
+          const passInputEl = /** @type {HTMLInputElement | null} */ (document.getElementById('signinPass'));
+          const passWrap = document.getElementById('signinPassWrap');
+          const passErr = document.getElementById('signinPassError');
+          const emailWrap = document.getElementById('signinEmailWrap');
+          const emailErr = document.getElementById('signinEmailError');
+
+          const emailVal = emailInputEl ? emailInputEl.value.trim().toLowerCase() : '';
+          const passVal = passInputEl ? passInputEl.value : '';
+
+          if (!passVal) {
+            if (passWrap) passWrap.classList.add('input-error');
+            if (passErr) {
+              passErr.textContent = 'Enter your password';
+              passErr.classList.add('visible');
+            }
+            return;
+          }
+
+          // Admin login check
+          if (emailVal === ADMIN_EMAIL) {
+            if (passVal === ADMIN_PASS) {
+              localStorage.removeItem(STORAGE_KEYS.currentUser);
+              localStorage.removeItem(STORAGE_KEYS.activeUser);
+              localStorage.setItem(STORAGE_KEYS.adminSession, JSON.stringify({
+                email: ADMIN_EMAIL,
+                role: 'admin',
+                loggedInAt: Date.now()
+              }));
+              if (signinBtn) {
+                signinBtn.disabled = true;
+                signinBtn.innerHTML = '<span>Entering Admin...</span>';
+              }
+              window.location.replace('admin.html');
+              return;
+            } else {
+              if (passWrap) passWrap.classList.add('input-error');
+              if (passErr) {
+                passErr.textContent = 'Incorrect password';
+                passErr.classList.add('visible');
+              }
+              showToast('Incorrect password');
+              return;
+            }
+          }
+
+          // Try Firebase Auth & Firestore first for cross-device login
+          let matchedUser = null;
+          let firebaseAuthed = false;
+
+          if (fbAuth && fbDb) {
+            try {
+              await fbAuth.signInWithEmailAndPassword(emailVal, passVal);
+              firebaseAuthed = true;
+              const snap = await fbDb.collection('customers').doc(emailVal).get();
+              if (snap.exists) {
+                matchedUser = { ...snap.data(), email: emailVal, password: passVal };
+              }
+            } catch (_fbSignInErr) {
+              // Fall back to localStorage customer check below
+            }
+          }
+
+          const users = getStoredCustomers();
+          if (!matchedUser) {
+            matchedUser = users.find((u) => String(u.email || '').toLowerCase() === emailVal) || null;
+          }
+
+          if (!matchedUser && !firebaseAuthed) {
+            if (emailWrap) emailWrap.classList.add('input-error');
+            if (emailErr) {
+              emailErr.textContent = 'Email not registered';
+              emailErr.classList.add('visible');
+            }
+            showToast('Email not registered');
+            return;
+          }
+
+          if (!firebaseAuthed && matchedUser && matchedUser.password !== passVal) {
+            if (passWrap) passWrap.classList.add('input-error');
+            if (passErr) {
+              passErr.textContent = 'Incorrect password';
+              passErr.classList.add('visible');
+            }
+            showToast('Incorrect password');
+            return;
+          }
+
+          if (!matchedUser) {
+            const uid = 'CV-' + Date.now().toString(36).toUpperCase();
+            matchedUser = {
+              id: Date.now(),
+              uid,
+              name: emailVal.split('@')[0],
+              email: emailVal,
+              password: passVal,
+              phone: '',
+              country: 'USA',
+              location: 'USA · Live Online',
+              role: 'customer',
+              wallets: generateCustomerWalletAddresses(emailVal + uid),
+              balances: { USDT: 0, BTC: 0, ETH: 0, BNB: 0, LTC: 0, TRX: 0 }
+            };
+          }
+
+          matchedUser.online = true;
+          matchedUser.lastActive = new Date().toLocaleString();
+          matchedUser.location = `${matchedUser.country || 'Global'} · Live Online`;
+          if (!matchedUser.wallets) {
+            matchedUser.wallets = generateCustomerWalletAddresses(matchedUser.email + (matchedUser.uid || 'CV'));
+          }
+          if (!matchedUser.balances) {
+            matchedUser.balances = { USDT: 0, BTC: 0, ETH: 0, BNB: 0, LTC: 0, TRX: 0 };
+          }
+
+          const updatedList = users.filter((u) => String(u.email || '').toLowerCase() !== emailVal);
+          updatedList.push(matchedUser);
+          saveStoredCustomers(updatedList);
+          saveCustomerSigninDetails(emailVal, passVal);
+
+          const allBalances = JSON.parse(localStorage.getItem(STORAGE_KEYS.balances) || '{}');
+          allBalances[emailVal] = matchedUser.balances;
+          localStorage.setItem(STORAGE_KEYS.balances, JSON.stringify(allBalances));
+
+          localStorage.removeItem(STORAGE_KEYS.adminSession);
+          localStorage.setItem(STORAGE_KEYS.currentUser, JSON.stringify(matchedUser));
+          localStorage.setItem(STORAGE_KEYS.activeUser, JSON.stringify(matchedUser));
+
+          await syncCustomerToFirestore(matchedUser);
+
+          if (signinBtn) {
+            signinBtn.disabled = true;
+            signinBtn.innerHTML = '<span>Opening Dashboard...</span>';
+          }
+
+          window.location.replace('dashboard.html');
+        });
+      }
+
+      document.querySelectorAll('[data-toast]').forEach((link) => {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          const msg = link.getAttribute('data-toast');
+          if (msg) {
+            showToast(msg);
+          }
+        });
+      });
+
+      const revealEls = document.querySelectorAll('.reveal-up');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, {
+        threshold: 0.1,
+        rootMargin: '0px 0px -30px 0px'
+      });
+
+      revealEls.forEach((el) => observer.observe(el));
+    });
+
+    /** @type {Record<string, { base: number, decimals: number }>} */
+    const liveBases = {
+      BTC: { base: 77142.50, decimals: 2 },
+      ETH: { base: 2418.40, decimals: 2 },
+      USDT: { base: 1.0001, decimals: 4 },
+      BNB: { base: 582.49, decimals: 2 },
+      SOL: { base: 170.75, decimals: 2 },
+      LTC: { base: 88.60, decimals: 2 },
+      TRX: { base: 0.3214, decimals: 4 }
+    };
+
+    window.setInterval(() => {
+      Object.keys(liveBases).forEach((sym) => {
+        const item = liveBases[sym];
+        const jitter = (Math.random() - 0.5) * 0.002 * item.base;
+        const formatted = '$' + (item.base + jitter).toLocaleString('en-US', {
+          minimumFractionDigits: item.decimals,
+          maximumFractionDigits: item.decimals
+        });
+        document.querySelectorAll(`[data-live-sym="${sym}"]`).forEach((el) => {
+          el.textContent = formatted;
+        });
+      });
+
+      document.querySelectorAll('.price-cell').forEach((cell) => {
+        const htmlCell = /** @type {HTMLElement} */ (cell);
+        const base = parseFloat(htmlCell.dataset.base || '0');
+        const decimals = parseInt(htmlCell.dataset.decimals || '2', 10);
+        const jitter = (Math.random() - 0.5) * 0.002 * base;
+        htmlCell.textContent = '$' + (base + jitter).toLocaleString('en-US', {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        });
+      });
+    }, 3200);
+  </script>
+</body>
+</html>

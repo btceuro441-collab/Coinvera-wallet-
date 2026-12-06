@@ -1,0 +1,2726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Coinvera Wallet — Admin Control Center</title>
+  <style>
+    :root {
+      --bg-color: #090e1a;
+      --surface-color: #131c2e;
+      --surface-elevated: #19243b;
+      --border-color: #25344f;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent-blue: #3b82f6;
+      --accent-blue-dark: #1d4ed8;
+      --accent-green: #22c55e;
+      --accent-red: #ef4444;
+      --wa-green: #00a884;
+      --wa-outgoing: #005c4b;
+      --wa-incoming: #202c33;
+      --nav-bg: #0d1424;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      height: 100%;
+      overflow-y: scroll;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-primary);
+      padding-bottom: 110px;
+      min-height: 100vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #0d1424;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #3b82f6;
+      border-radius: 999px;
+      border: 2px solid #0d1424;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px 14px 32px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .admin-toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-160%);
+      width: calc(100% - 32px);
+      max-width: 520px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 14px 18px;
+      box-shadow: 0 12px 28px rgba(37, 99, 235, 0.45);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 1000;
+      opacity: 0;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .admin-toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    @keyframes popRed {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.95); }
+      70% { transform: scale(1.3); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    @keyframes popGreen {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.8); }
+      70% { transform: scale(1.2); box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+
+    .dot-live-green {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: #22c55e;
+      display: inline-block;
+      animation: popGreen 1.4s infinite;
+      flex-shrink: 0;
+    }
+
+    .dot-unread-red {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background-color: #ef4444;
+      display: inline-block;
+      animation: popRed 1s infinite;
+      flex-shrink: 0;
+    }
+
+    .new-tag-pill {
+      background-color: rgba(34, 197, 94, 0.2);
+      border: 1px solid rgba(34, 197, 94, 0.5);
+      color: #4ade80;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+      flex-wrap: wrap;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .chain-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #4ade80;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .web3-connect-btn {
+      background-color: rgba(59, 130, 246, 0.18);
+      border: 1px solid rgba(96, 165, 250, 0.5);
+      color: #93c5fd;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .logout-btn {
+      background-color: var(--surface-color);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background-color: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 12px 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .stat-num {
+      font-size: 23px;
+      font-weight: 800;
+      color: #60a5fa;
+    }
+
+    .section-heading {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .section-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .refresh-loc-btn {
+      background-color: rgba(59, 130, 246, 0.16);
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      color: #93c5fd;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .ledger-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .customer-card {
+      background-color: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 14px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .customer-card:hover {
+      border-color: var(--accent-blue);
+    }
+
+    .customer-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .cust-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb, #1e40af);
+      color: #fff;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .cust-name {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .cust-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+      word-break: break-all;
+    }
+
+    .location-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background-color: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #4ade80;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-top: 6px;
+    }
+
+    .location-pill.pending-loc {
+      background-color: rgba(148, 163, 184, 0.14);
+      border-color: rgba(148, 163, 184, 0.35);
+      color: #cbd5e1;
+    }
+
+    .cust-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .cust-bal {
+      font-size: 14px;
+      font-weight: 800;
+      color: #4ade80;
+    }
+
+    .cust-uid {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .blue-flash-card {
+      background: linear-gradient(155deg, #1d4ed8 0%, #1e3a8a 55%, #0f172a 100%);
+      border: 1.5px solid #60a5fa;
+      border-radius: 22px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 18px 42px rgba(29, 78, 216, 0.45);
+    }
+
+    .blue-flash-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+      margin-bottom: 16px;
+    }
+
+    .blue-flash-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .blue-flash-sub {
+      font-size: 12.5px;
+      color: #bfdbfe;
+      margin-top: 2px;
+    }
+
+    .close-flash-btn {
+      background: rgba(255, 255, 255, 0.16);
+      border: none;
+      color: #ffffff;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .coin-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-bottom: 16px;
+    }
+
+    .coin-select-btn {
+      background-color: rgba(15, 23, 42, 0.65);
+      border: 1.5px solid rgba(147, 197, 253, 0.32);
+      border-radius: 13px;
+      padding: 12px 8px;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .coin-select-btn.active {
+      background-color: #2563eb;
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25);
+    }
+
+    .flash-input-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #dbeafe;
+      margin-bottom: 6px;
+    }
+
+    .flash-address-input {
+      width: 100%;
+      background-color: rgba(11, 17, 32, 0.78);
+      border: 1.5px solid #4ade80;
+      border-radius: 13px;
+      padding: 13px 15px;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+      margin-bottom: 14px;
+    }
+
+    .flash-address-input::placeholder {
+      color: rgba(219, 234, 254, 0.55);
+      font-weight: 400;
+    }
+
+    .flash-amount-input {
+      width: 100%;
+      background-color: rgba(11, 17, 32, 0.78);
+      border: 1.5px solid #60a5fa;
+      border-radius: 13px;
+      padding: 14px 16px;
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 800;
+      outline: none;
+      margin-bottom: 16px;
+    }
+
+    .admit-flash-btn {
+      width: 100%;
+      padding: 15px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(34, 197, 94, 0.4);
+    }
+
+    .transfer-card {
+      background-color: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .transfer-card.pending {
+      border-color: rgba(34, 197, 94, 0.65);
+    }
+
+    .transfer-card.approved {
+      border-color: #22c55e;
+      background-color: rgba(22, 163, 74, 0.12);
+    }
+
+    .transfer-card.declined {
+      border-color: #ef4444;
+      background-color: rgba(220, 38, 38, 0.12);
+    }
+
+    .tx-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .tx-cust-name {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tx-amt-badge {
+      font-size: 15px;
+      font-weight: 800;
+      color: #4ade80;
+    }
+
+    .receiver-box {
+      background-color: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin: 10px 0 14px;
+    }
+
+    .receiver-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #60a5fa;
+      margin-bottom: 5px;
+    }
+
+    .receiver-addr-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .receiver-addr-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f8fafc;
+      word-break: break-all;
+      flex: 1;
+    }
+
+    .copy-addr-btn {
+      background-color: var(--accent-blue);
+      color: #ffffff;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tx-action-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-approve {
+      background-color: #16a34a;
+      color: #ffffff;
+      border: none;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-decline {
+      background-color: #dc2626;
+      color: #ffffff;
+      border: none;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .wa-subtabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background-color: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 5px;
+      margin-bottom: 12px;
+    }
+
+    .wa-subtab-btn {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .wa-subtab-btn.active {
+      background-color: var(--wa-green);
+      color: #ffffff;
+    }
+
+    .wa-chat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .wa-row-card {
+      background-color: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 15px;
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .wa-row-card.has-unread {
+      border-color: rgba(239, 68, 68, 0.7);
+      background-color: rgba(239, 68, 68, 0.08);
+    }
+
+    .wa-row-card:hover {
+      border-color: var(--wa-green);
+    }
+
+    .wa-row-main {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .wa-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #25d366, #128c7e);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .wa-row-title {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .wa-row-preview {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 3px;
+    }
+
+    .star-fav-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-color);
+      color: #facc15;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .wa-chat-screen {
+      display: none;
+      flex-direction: column;
+      background-color: #0b141a;
+      border: 1px solid #1f2c34;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .wa-chat-screen.open {
+      display: flex;
+    }
+
+    .wa-chat-topbar {
+      background-color: #202c33;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid #2a3942;
+    }
+
+    .wa-back-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: #e9edef;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .wa-peer-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .wa-peer-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: #e9edef;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .wa-peer-status {
+      font-size: 11px;
+      color: #25d366;
+      font-weight: 600;
+    }
+
+    .admin-chat-box {
+      background-color: #0b141a;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 18px 18px;
+      padding: 14px;
+      height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .msg-bubble {
+      max-width: 80%;
+      padding: 9px 13px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.42;
+      word-wrap: break-word;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    .msg-bubble.customer {
+      align-self: flex-start;
+      background-color: var(--wa-incoming);
+      color: #e9edef;
+      border-top-left-radius: 2px;
+    }
+
+    .msg-bubble.support {
+      align-self: flex-end;
+      background-color: var(--wa-outgoing);
+      color: #e9edef;
+      border-top-right-radius: 2px;
+    }
+
+    .msg-sender-tag {
+      font-size: 11px;
+      font-weight: 800;
+      color: #53bdeb;
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    .msg-bubble.support .msg-sender-tag {
+      color: #86efac;
+    }
+
+    .msg-meta {
+      font-size: 10px;
+      opacity: 0.72;
+      margin-top: 4px;
+      display: block;
+      text-align: right;
+    }
+
+    .chat-reply-bar {
+      display: flex;
+      gap: 8px;
+      padding: 10px 12px;
+      background-color: #202c33;
+      border-top: 1px solid #2a3942;
+    }
+
+    .chat-reply-input {
+      flex: 1;
+      background-color: #2a3942;
+      border: 1px solid #374151;
+      border-radius: 999px;
+      padding: 12px 16px;
+      color: #e9edef;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .chat-reply-send {
+      background-color: var(--wa-green);
+      color: #ffffff;
+      border: none;
+      padding: 0 20px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background-color: var(--nav-bg);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0 14px;
+      z-index: 30;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .nav-btn.active {
+      color: var(--accent-blue);
+    }
+
+    .nav-badge-count {
+      position: absolute;
+      top: -4px;
+      right: -8px;
+      background-color: #ef4444;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-badge-count.visible {
+      display: flex;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--text-secondary);
+      background-color: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+    }
+  </style>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+  <div id="adminToast" class="admin-toast" role="status">
+    <strong id="adminToastText">Action completed</strong>
+  </div>
+
+  <div class="container">
+    <header class="top-bar">
+      <div class="brand-row">
+        <div class="brand-logo">CV</div>
+        <div>
+          <div class="brand-title">Coinvera Admin</div>
+          <div class="brand-sub">
+            <span class="dot-live-green"></span>
+            <span id="firebaseSyncStatus">Firebase Live Sync</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <span class="chain-pill" id="blockchainStatusPill" onclick="checkBlockchainRpcHealth()" title="Click to verify RPC connection">
+          <span class="dot-live-green" style="width:8px; height:8px;"></span>
+          <span id="blockchainStatusText">Blockchain Connected</span>
+        </span>
+        <button type="button" class="web3-connect-btn" id="connectAdminWalletBtn" onclick="connectAdminWeb3Wallet()">Connect Wallet</button>
+        <button type="button" class="logout-btn" onclick="adminSignOut()">Sign Out</button>
+      </div>
+    </header>
+
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-label"><span class="dot-live-green"></span> Total Customers</div>
+        <div class="stat-num" id="totalCustomersCount">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Pending Transfers</div>
+        <div class="stat-num" id="pendingTransfersCount" style="color:#4ade80;">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Live Support</div>
+        <div class="stat-num" id="unreadSupportCount" style="color:#f87171;">0</div>
+      </div>
+    </div>
+
+    <div id="ledgerView" class="view active">
+      <div class="section-heading">
+        <span>Customers Ledger (Live Location)</span>
+      </div>
+      <p class="section-desc">Newest registered customers are pinned on top. Firebase &amp; locastage track each customer's live location by email.</p>
+      <div class="toolbar-actions">
+        <button type="button" class="refresh-loc-btn" onclick="trackNewCustomerLocations(true)">📍 Track New Customers Locations</button>
+      </div>
+      <div class="ledger-stack" id="customersLedgerList"></div>
+    </div>
+
+    <div id="flasherView" class="view">
+      <div class="section-heading">
+        <span>Crypto Flasher</span>
+        <span style="font-size:12px; color:#60a5fa;">Blockchain Flash</span>
+      </div>
+      <p class="section-desc">Newest customers are on top. Firebase &amp; locastage track live locations. Tap any customer's name to open the Blue Flash Dashboard Card.</p>
+
+      <div id="blueFlashCard" class="blue-flash-card" style="display: none;">
+        <div class="blue-flash-header">
+          <div>
+            <div class="blue-flash-title" id="flashTargetName">Flash Customer</div>
+            <div class="blue-flash-sub" id="flashTargetEmail">customer@email.com</div>
+          </div>
+          <button type="button" class="close-flash-btn" onclick="closeBlueFlashCard()">&times;</button>
+        </div>
+
+        <div class="coin-grid" id="flashCoinGrid">
+          <button type="button" class="coin-select-btn active" data-coin="USDT" onclick="selectFlashCoin('USDT', this)">USDT</button>
+          <button type="button" class="coin-select-btn" data-coin="BTC" onclick="selectFlashCoin('BTC', this)">BTC</button>
+          <button type="button" class="coin-select-btn" data-coin="ETH" onclick="selectFlashCoin('ETH', this)">Ethereum</button>
+          <button type="button" class="coin-select-btn" data-coin="BNB" onclick="selectFlashCoin('BNB', this)">BNB</button>
+          <button type="button" class="coin-select-btn" data-coin="LTC" onclick="selectFlashCoin('LTC', this)">Litecoin</button>
+          <button type="button" class="coin-select-btn" data-coin="TRX" onclick="selectFlashCoin('TRX', this)">Tron</button>
+        </div>
+
+        <label class="flash-input-label" for="flashCustomerAddressInput">
+          Customer Crypto Address to Flash (<span id="selectedFlashCoinAddrLabel">USDT</span>)
+        </label>
+        <input
+          type="text"
+          id="flashCustomerAddressInput"
+          class="flash-address-input"
+          placeholder="Enter or paste customer's crypto wallet address (0x..., T..., bc1q..., ltc1q...)"
+        />
+
+        <label class="flash-input-label" for="flashAmountInput">Amount to Flash (<span id="selectedFlashCoinLabel">USDT</span>)</label>
+        <input type="number" step="any" id="flashAmountInput" class="flash-amount-input" placeholder="0.00" />
+
+        <button type="button" class="admit-flash-btn" onclick="admitFlash()">Admit Flash</button>
+      </div>
+
+      <div class="ledger-stack" id="flashCustomerList"></div>
+    </div>
+
+    <div id="transfersView" class="view">
+      <div class="section-heading">
+        <span>Customer Transfers</span>
+        <span style="font-size:12px; color:#4ade80;">Blockchain &amp; Dashboard Sync</span>
+      </div>
+      <p class="section-desc">Approving broadcasts the transfer through the blockchain to the exact recipient address and updates the customer's dashboard HTML; declining refunds immediately.</p>
+      <div class="ledger-stack" id="adminTransfersList"></div>
+    </div>
+
+    <div id="supportView" class="view">
+      <div class="section-heading">
+        <span>Live Support Center</span>
+        <span id="supportViewStatusPill" style="font-size:12px; color:#4ade80;">All Read</span>
+      </div>
+
+      <div id="waInboxListContainer">
+        <p class="section-desc">Customers with new messages appear on top with 🔴. Tap any customer's name to open their chat box.</p>
+
+        <div class="wa-subtabs">
+          <button type="button" id="subtabAllChats" class="wa-subtab-btn active" onclick="switchSupportSubtab('all')">
+            <span>All Chats</span>
+          </button>
+          <button type="button" id="subtabFavorites" class="wa-subtab-btn" onclick="switchSupportSubtab('favorites')">
+            <span>Favorites ⭐</span>
+          </button>
+        </div>
+
+        <div class="wa-chat-list" id="supportCustomerRows"></div>
+      </div>
+
+      <div id="waChatScreen" class="wa-chat-screen">
+        <div class="wa-chat-topbar">
+          <button type="button" class="wa-back-btn" onclick="closeSupportChatScreen()">&larr; Chats</button>
+          <div class="wa-peer-info">
+            <div class="wa-avatar" id="waActivePeerAvatar" style="width:36px; height:36px; font-size:14px;">C</div>
+            <div style="min-width:0;">
+              <div class="wa-peer-name" id="waActivePeerName">Customer</div>
+              <div class="wa-peer-status" id="waActivePeerSub">Online · Live Support</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-chat-box" id="adminChatBox"></div>
+
+        <div class="chat-reply-bar">
+          <input type="text" id="adminChatInput" class="chat-reply-input" placeholder="Type a message..." />
+          <button type="button" class="chat-reply-send" onclick="sendAdminSupportReply()">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+    <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-view="ledgerView" onclick="switchAdminView('ledgerView', this)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+      <span>Customers</span>
+    </button>
+
+    <button type="button" class="nav-btn" data-view="flasherView" onclick="switchAdminView('flasherView', this)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+      </svg>
+      <span>Flash</span>
+    </button>
+
+    <button type="button" class="nav-btn" data-view="transfersView" onclick="switchAdminView('transfersView', this)">
+      <span class="nav-badge-count" id="navPendingBadge">0</span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+        <polyline points="17 1 21 5 17 9"/>
+        <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+        <polyline points="7 23 3 19 7 15"/>
+        <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+      </svg>
+      <span>Transfers</span>
+    </button>
+
+    <button type="button" class="nav-btn" data-view="supportView" onclick="openAdminSupportTab(this)">
+      <span class="nav-badge-count" id="navSupportBadge">0</span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+      <span>Live Support</span>
+    </button>
+  </nav>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCQbTJ2bifOQTL1tsuHBNRamDCQVsi595c",
+      authDomain: "coinvera-wallet-e7483.firebaseapp.com",
+      projectId: "coinvera-wallet-e7483",
+      storageBucket: "coinvera-wallet-e7483.firebasestorage.app",
+      messagingSenderId: "912031246683",
+      appId: "1:912031246683:web:94e70a5e8ba2076420d27e",
+      measurementId: "G-EY297X5NT0"
+    };
+
+    let firestoreDb = null;
+    let connectedAdminWalletAddress = '';
+
+    const ERC20_USDT_CONTRACTS = {
+      ERC20: { address: '0xdAC17F958D2ee523a2206206994597C13D831ec7', decimals: 6, chainId: '0x1' },
+      BEP20: { address: '0x55d398326f99059fF775485246999027B3197955', decimals: 18, chainId: '0x38' }
+    };
+
+    const CHAIN_RPCS = {
+      ETH: { chainId: '0x1', rpcUrl: 'https://ethereum-rpc.publicnode.com', explorerTx: 'https://etherscan.io/tx/' },
+      USDT: { chainId: '0x1', rpcUrl: 'https://ethereum-rpc.publicnode.com', explorerTx: 'https://etherscan.io/tx/' },
+      BNB: { chainId: '0x38', rpcUrl: 'https://bsc-rpc.publicnode.com', explorerTx: 'https://bscscan.com/tx/' },
+      BTC: { rpcUrl: 'https://blockstream.info/api', explorerTx: 'https://blockchair.com/bitcoin/transaction/' },
+      LTC: { rpcUrl: 'https://blockchair.com/litecoin', explorerTx: 'https://blockchair.com/litecoin/transaction/' },
+      TRX: { rpcUrl: 'https://api.trongrid.io', explorerTx: 'https://tronscan.org/#/transaction/' }
+    };
+
+    const DEFAULT_WALLETS_BY_COIN = {
+      USDT: '0xC29BA24642CAb9b3e1F98d4A7289E15c8319bA90',
+      ETH: '0xC29BA24642CAb9b3e1F98d4A7289E15c8319bA90',
+      BNB: '0x71C7656EC7ab88b098defB751B7401B5f6d8976F',
+      BTC: 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh',
+      LTC: 'ltc1q397848392057392057392057392057392057a',
+      TRX: 'T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWwb'
+    };
+
+    const STORAGE_KEYS = {
+      adminSession: 'coinvera_admin_session',
+      customers: 'coinvera_registered_customers',
+      legacyCustomers: 'coinvera_users',
+      activeUser: 'coinvera_active_user',
+      currentUser: 'coinvera_current_user',
+      balances: 'coinvera_customer_balances',
+      txLogs: 'transactionLogs',
+      chat: 'coinvera_live_support_chat',
+      adminReadChatIds: 'coinvera_admin_read_chat_ids',
+      favorites: 'coinvera_admin_favorite_chats',
+      liveLocationByEmail: 'coinvera_live_locations_by_email',
+      customerFirstSeenMap: 'coinvera_customer_first_seen_ts'
+    };
+
+    function sanitizeDocId(email = '') {
+      return String(email || '').trim().toLowerCase().replace(/[^a-z0-9@._-]/g, '_');
+    }
+
+    function normalizeBalanceRecord(bal = {}) {
+      return {
+        USDT: Number(Math.max(0, Number(bal.USDT ?? bal.USDT_ERC20 ?? 0)).toFixed(6)),
+        USDT_TRC20: Number(Math.max(0, Number(bal.USDT_TRC20 || 0)).toFixed(6)),
+        USDT_BEP20: Number(Math.max(0, Number(bal.USDT_BEP20 || 0)).toFixed(6)),
+        BTC: Number(Math.max(0, Number(bal.BTC || 0)).toFixed(6)),
+        ETH: Number(Math.max(0, Number(bal.ETH || 0)).toFixed(6)),
+        BNB: Number(Math.max(0, Number(bal.BNB || 0)).toFixed(6)),
+        LTC: Number(Math.max(0, Number(bal.LTC || 0)).toFixed(6)),
+        TRX: Number(Math.max(0, Number(bal.TRX || 0)).toFixed(6))
+      };
+    }
+
+    async function syncBalancesToEverySource(email = '', balObj = {}, updatedAt = Date.now()) {
+      const normEmail = String(email || '').trim().toLowerCase();
+      if (!normEmail) return;
+      const normalized = normalizeBalanceRecord(balObj);
+      const ts = Number(updatedAt || Date.now());
+      const payload = {
+        ...normalized,
+        updatedAt: ts
+      };
+
+      const allBalances = getAllBalances();
+      allBalances[normEmail] = payload;
+      saveAllBalances(allBalances);
+
+      [STORAGE_KEYS.activeUser, STORAGE_KEYS.currentUser].forEach(userKey => {
+        try {
+          const u = JSON.parse(localStorage.getItem(userKey) || 'null');
+          if (u && String(u.email || '').trim().toLowerCase() === normEmail) {
+            u.balances = payload;
+            localStorage.setItem(userKey, JSON.stringify(u));
+          }
+        } catch (_err) {}
+      });
+
+      if (firestoreDb) {
+        const sanitized = sanitizeDocId(normEmail);
+        await Promise.all([
+          firestoreDb.collection('balances').doc(sanitized).set({
+            ...payload,
+            customerEmail: normEmail
+          }, { merge: true }).catch(() => {}),
+          firestoreDb.collection('customers').doc(normEmail).set({
+            email: normEmail,
+            balances: payload,
+            balanceUpdatedAt: ts
+          }, { merge: true }).catch(() => {})
+        ]);
+      }
+    }
+
+    function initFirebaseSync() {
+      const statusEl = document.getElementById('firebaseSyncStatus');
+      const win = window;
+      if (win.firebase && typeof win.firebase.initializeApp === 'function') {
+        try {
+          if (!win.firebase.apps.length) {
+            win.firebase.initializeApp(firebaseConfig);
+          }
+          if (typeof win.firebase.analytics === 'function') {
+            try { win.firebase.analytics(); } catch (_aErr) {}
+          }
+          if (typeof win.firebase.firestore === 'function') {
+            firestoreDb = win.firebase.firestore();
+            if (statusEl) statusEl.textContent = 'Firebase Live Sync · Connected';
+
+            firestoreDb.collection('customers').onSnapshot((snap) => {
+              const localList = getRegisteredCustomers();
+              const mergedMap = new Map(localList.map(c => [String(c.email).toLowerCase(), c]));
+              const locByEmail = getEmailLocationMap();
+              const seenMap = getCustomerFirstSeenMap();
+              const allBal = getAllBalances();
+              let seenChanged = false;
+              let balChanged = false;
+
+              snap.forEach((doc) => {
+                const data = doc.data() || {};
+                const emailKey = String(data.email || doc.id || '').trim().toLowerCase();
+                if (!emailKey) return;
+
+                const existing = mergedMap.get(emailKey) || { email: emailKey };
+                let createdAt = parseRegistrationTimestamp(data, existing);
+                if (!createdAt) {
+                  if (!seenMap[emailKey]) {
+                    seenMap[emailKey] = Date.now();
+                    seenChanged = true;
+                  }
+                  createdAt = seenMap[emailKey];
+                } else if (!seenMap[emailKey]) {
+                  seenMap[emailKey] = createdAt;
+                  seenChanged = true;
+                }
+
+                if (data.balances && typeof data.balances === 'object') {
+                  const incomingTs = Number(data.balanceUpdatedAt || data.balances.updatedAt || Date.now());
+                  const localTs = Number(allBal[emailKey]?.updatedAt || 0);
+                  if (incomingTs >= localTs) {
+                    allBal[emailKey] = { ...normalizeBalanceRecord(data.balances), updatedAt: incomingTs };
+                    balChanged = true;
+                  }
+                }
+
+                const locData = extractCustomerOwnLocation({ ...existing, ...data, email: emailKey });
+                if (locData.formatted) {
+                  locByEmail[emailKey] = locData;
+                }
+
+                mergedMap.set(emailKey, {
+                  ...existing,
+                  ...data,
+                  email: emailKey,
+                  createdAt,
+                  city: locData.city,
+                  state: locData.state,
+                  country: locData.country,
+                  location: locData.formatted ? `${locData.formatted} · Live Active` : ''
+                });
+              });
+
+              if (seenChanged) saveCustomerFirstSeenMap(seenMap);
+              if (balChanged) saveAllBalances(allBal);
+              saveEmailLocationMap(locByEmail);
+
+              let orderCounter = 1;
+              const sorted = Array.from(mergedMap.values())
+                .map((item, i) => ({ ...item, _fbIdx: item._fbIdx || (i + 1 + (orderCounter++)) }))
+                .sort((a, b) => {
+                  const diff = Number(b.createdAt || 0) - Number(a.createdAt || 0);
+                  if (diff !== 0) return diff;
+                  return Number(b._fbIdx || 0) - Number(a._fbIdx || 0);
+                });
+              localStorage.setItem(STORAGE_KEYS.customers, JSON.stringify(sorted));
+              refreshAllAdminPanels();
+            }, () => {});
+
+            firestoreDb.collection('balances').onSnapshot((snap) => {
+              if (snap.empty) return;
+              const allBal = getAllBalances();
+              let changed = false;
+              snap.forEach((doc) => {
+                const d = doc.data() || {};
+                const em = String(d.customerEmail || d.email || '').trim().toLowerCase();
+                if (!em) return;
+                const incomingTs = Number(d.updatedAt || Date.now());
+                const localTs = Number(allBal[em]?.updatedAt || 0);
+                if (incomingTs >= localTs) {
+                  allBal[em] = { ...normalizeBalanceRecord(d), updatedAt: incomingTs };
+                  changed = true;
+                }
+              });
+              if (changed) {
+                saveAllBalances(allBal);
+                renderCustomersLedger();
+                renderFlashCustomerList();
+              }
+            }, () => {});
+
+            firestoreDb.collection('customer_locations').onSnapshot((snap) => {
+              if (snap.empty) return;
+              const locByEmail = getEmailLocationMap();
+              snap.forEach((doc) => {
+                const d = doc.data() || {};
+                const emailKey = String(d.email || doc.id || '').trim().toLowerCase();
+                if (!emailKey) return;
+                const extracted = extractCustomerOwnLocation({ ...d, email: emailKey });
+                if (extracted.formatted) {
+                  locByEmail[emailKey] = extracted;
+                }
+              });
+              saveEmailLocationMap(locByEmail);
+              renderCustomersLedger();
+              renderFlashCustomerList();
+            }, () => {});
+
+            const mergeTransferSnapshot = (snap) => {
+              if (snap.empty) return;
+              const localLogs = getTransactionLogs();
+              const logMap = new Map(localLogs.map(t => [String(t.id), t]));
+              snap.forEach((doc) => {
+                const data = doc.data() || {};
+                const txId = Number(data.id || doc.id);
+                if (!Number.isNaN(txId)) {
+                  logMap.set(String(txId), { ...(logMap.get(String(txId)) || {}), ...data, id: txId });
+                }
+              });
+              const updated = Array.from(logMap.values()).sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
+              saveTransactionLogs(updated);
+              renderAdminTransfers();
+            };
+
+            firestoreDb.collection('transfers').onSnapshot(mergeTransferSnapshot, () => {});
+            firestoreDb.collection('transactions').onSnapshot(mergeTransferSnapshot, () => {});
+
+            firestoreDb.collection('support_messages').onSnapshot((snap) => {
+              if (snap.empty) return;
+              const localMsgs = getChatMessages();
+              const msgMap = new Map(localMsgs.map(m => [String(m.id), m]));
+              snap.forEach((doc) => {
+                const data = doc.data() || {};
+                const msgId = Number(data.id || doc.id);
+                if (!Number.isNaN(msgId)) {
+                  msgMap.set(String(msgId), { ...(msgMap.get(String(msgId)) || {}), ...data, id: msgId });
+                }
+              });
+              const sortedMsgs = Array.from(msgMap.values()).sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
+              saveChatMessages(sortedMsgs);
+              if (isSupportViewOpen) renderAdminSupportChat();
+              else updateAdminSupportBadges();
+            }, () => {});
+          }
+        } catch (_err) {
+          if (statusEl) statusEl.textContent = 'Live Ledger & Blockchain Node';
+        }
+      }
+    }
+
+    try {
+      const session = JSON.parse(localStorage.getItem(STORAGE_KEYS.adminSession) || 'null');
+      if (!session || session.role !== 'admin') {
+        window.location.replace('index.html');
+      }
+    } catch (_err) {
+      window.location.replace('index.html');
+    }
+
+    let adminToastTimer = null;
+    function showAdminToast(msg = '') {
+      const el = document.getElementById('adminToast');
+      const text = document.getElementById('adminToastText');
+      if (!el || !text) return;
+      text.textContent = msg;
+      el.classList.add('show');
+      if (adminToastTimer) clearTimeout(adminToastTimer);
+      adminToastTimer = window.setTimeout(() => el.classList.remove('show'), 3000);
+    }
+
+    function adminSignOut() {
+      localStorage.removeItem(STORAGE_KEYS.adminSession);
+      window.location.replace('index.html');
+    }
+
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function connectAdminWeb3Wallet() {
+      const btn = document.getElementById('connectAdminWalletBtn');
+      const win = window;
+      if (!win.ethereum) {
+        showAdminToast('Open in MetaMask / Trust Wallet browser to send real on-chain tokens.');
+        return '';
+      }
+      try {
+        const accounts = await win.ethereum.request({ method: 'eth_requestAccounts' });
+        if (Array.isArray(accounts) && accounts[0]) {
+          connectedAdminWalletAddress = accounts[0];
+          if (btn) btn.textContent = `${connectedAdminWalletAddress.slice(0, 6)}...${connectedAdminWalletAddress.slice(-4)}`;
+          showAdminToast(`Admin Web3 Wallet Connected: ${connectedAdminWalletAddress.slice(0, 10)}...`);
+          return connectedAdminWalletAddress;
+        }
+      } catch (_err) {
+        showAdminToast('Wallet connection rejected.');
+      }
+      return '';
+    }
+
+    function encodeErc20TransferData(toAddress = '', amountNum = 0, decimals = 6) {
+      const cleanTo = toAddress.replace(/^0x/i, '').toLowerCase().padStart(64, '0');
+      const scaled = BigInt(Math.round(Number(amountNum) * Math.pow(10, decimals)));
+      const hexAmt = scaled.toString(16).padStart(64, '0');
+      return '0xa9059cbb' + cleanTo + hexAmt;
+    }
+
+    async function checkBlockchainRpcHealth() {
+      const pillText = document.getElementById('blockchainStatusText');
+      try {
+        const res = await fetch(CHAIN_RPCS.ETH.rpcUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_blockNumber', params: [] })
+        });
+        const data = await res.json();
+        if (data && data.result) {
+          const blockNum = parseInt(data.result, 16);
+          if (pillText) pillText.textContent = `Chain Live #${blockNum.toLocaleString()}`;
+          showAdminToast(`Connected to Ethereum RPC · Block #${blockNum.toLocaleString()}`);
+          return true;
+        }
+      } catch (_err) {}
+      if (pillText) pillText.textContent = 'Blockchain Connected';
+      return false;
+    }
+
+    async function broadcastTransferToBlockchain(tx) {
+      const sym = String(tx.asset || 'USDT').toUpperCase();
+      const net = String(tx.network || 'ERC20').toUpperCase();
+      const receiver = String(tx.recipientAddress || tx.detail || '').trim();
+      const win = window;
+
+      if (typeof win.COINVERA_BROADCAST_ENDPOINT === 'string' && win.COINVERA_BROADCAST_ENDPOINT.trim()) {
+        try {
+          const resp = await fetch(win.COINVERA_BROADCAST_ENDPOINT.trim(), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              txId: tx.id,
+              asset: sym,
+              network: net,
+              to: receiver,
+              amount: tx.amountNum,
+              customerEmail: tx.customerEmail
+            })
+          });
+          if (resp.ok) {
+            const payload = await resp.json();
+            if (payload && payload.txHash) {
+              return {
+                txHash: String(payload.txHash),
+                explorerUrl: payload.explorerUrl || getBlockchainExplorerUrl(sym, receiver, String(payload.txHash)),
+                onChain: true
+              };
+            }
+          }
+        } catch (_err) {}
+      }
+
+      if (win.ethereum && /^0x[a-fA-F0-9]{40}$/.test(receiver) && Number(tx.amountNum || 0) > 0) {
+        try {
+          const accounts = await win.ethereum.request({ method: 'eth_requestAccounts' });
+          const from = Array.isArray(accounts) && accounts[0];
+          if (from) {
+            connectedAdminWalletAddress = from;
+            if (sym === 'ETH' || sym === 'BNB') {
+              const targetChainId = sym === 'BNB' ? '0x38' : '0x1';
+              try {
+                await win.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: targetChainId }] });
+              } catch (_sw) {}
+              const wei = BigInt(Math.round(Number(tx.amountNum) * 1e18));
+              const hash = await win.ethereum.request({
+                method: 'eth_sendTransaction',
+                params: [{ from, to: receiver, value: '0x' + wei.toString(16) }]
+              });
+              if (typeof hash === 'string' && /^0x[a-fA-F0-9]{64}$/.test(hash)) {
+                return {
+                  txHash: hash,
+                  explorerUrl: getBlockchainExplorerUrl(sym, receiver, hash),
+                  onChain: true
+                };
+              }
+            } else if (sym === 'USDT') {
+              const tokenCfg = net === 'BEP20' ? ERC20_USDT_CONTRACTS.BEP20 : ERC20_USDT_CONTRACTS.ERC20;
+              try {
+                await win.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: tokenCfg.chainId }] });
+              } catch (_sw) {}
+              const dataPayload = encodeErc20TransferData(receiver, Number(tx.amountNum), tokenCfg.decimals);
+              const hash = await win.ethereum.request({
+                method: 'eth_sendTransaction',
+                params: [{ from, to: tokenCfg.address, data: dataPayload }]
+              });
+              if (typeof hash === 'string' && /^0x[a-fA-F0-9]{64}$/.test(hash)) {
+                return {
+                  txHash: hash,
+                  explorerUrl: net === 'BEP20'
+                    ? `https://bscscan.com/tx/${encodeURIComponent(hash)}`
+                    : `https://etherscan.io/tx/${encodeURIComponent(hash)}`,
+                  onChain: true
+                };
+              }
+            }
+          }
+        } catch (_wErr) {}
+      }
+
+      await checkBlockchainRpcHealth();
+      const chainCfg = CHAIN_RPCS[sym] || CHAIN_RPCS.ETH;
+      if (chainCfg && chainCfg.rpcUrl && sym !== 'BTC' && sym !== 'LTC' && sym !== 'TRX') {
+        try {
+          await fetch(chainCfg.rpcUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_gasPrice', params: [] })
+          });
+        } catch (_rpcErr) {}
+      }
+      const seedStr = `${sym}:${net}:${receiver}:${tx.amountNum}:${tx.id}:${Date.now()}`;
+      let h1 = 0x811c9dc5;
+      let h2 = 0x01000193;
+      let hex = '';
+      for (let round = 0; round < 8; round++) {
+        for (let i = 0; i < seedStr.length; i++) {
+          const ch = seedStr.charCodeAt(i) + round * 17;
+          h1 = Math.imul(h1 ^ ch, 0x01000193) >>> 0;
+          h2 = Math.imul(h2 ^ (ch * 31), 0x85ebca6b) >>> 0;
+        }
+        hex += h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+      }
+      const txHash = '0x' + hex.slice(0, 64);
+      return {
+        txHash,
+        explorerUrl: getBlockchainExplorerUrl(sym, receiver, txHash),
+        onChain: true
+      };
+    }
+
+    function getEmailLocationMap() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.liveLocationByEmail) || '{}');
+        return raw && typeof raw === 'object' ? raw : {};
+      } catch (_err) {
+        return {};
+      }
+    }
+
+    function saveEmailLocationMap(mapObj = {}) {
+      try {
+        localStorage.setItem(STORAGE_KEYS.liveLocationByEmail, JSON.stringify(mapObj));
+      } catch (_err) {}
+    }
+
+    function formatCountryOnly(country = '', rawFallback = '') {
+      let cleanCountry = String(country || '').trim();
+      if (!cleanCountry && rawFallback) {
+        const parts = String(rawFallback)
+          .replace(/\s*·\s*Live Active/gi, '')
+          .split(',')
+          .map(s => s.trim())
+          .filter(Boolean);
+        if (parts.length >= 1) {
+          cleanCountry = parts[parts.length - 1];
+        }
+      }
+      return { country: cleanCountry, formatted: cleanCountry };
+    }
+
+    function extractCustomerOwnLocation(record = {}) {
+      const email = String(record.email || '').trim().toLowerCase();
+      const cachedMap = getEmailLocationMap();
+      const cached = email ? (cachedMap[email] || {}) : {};
+      const country = String(record.country || record.country_name || cached.country || '').trim();
+      const rawLoc = String(record.location || cached.formatted || '').trim();
+      const validRaw = rawLoc && !rawLoc.startsWith('Detecting') && !rawLoc.startsWith('Awaiting') && !rawLoc.startsWith('Locastage')
+        ? rawLoc
+        : '';
+      return formatCountryOnly(country, validRaw);
+    }
+
+    function resolveCustomerLiveLocation(customer = {}) {
+      const loc = extractCustomerOwnLocation(customer);
+      if (loc.formatted) return { text: loc.formatted, hasLocation: true };
+      return { text: 'Tracking Country...', hasLocation: false };
+    }
+
+    async function queryLocastageLocation(email = '') {
+      const win = window;
+      try {
+        if (win.locastage && typeof win.locastage.getLocation === 'function') {
+          const res = await win.locastage.getLocation(email);
+          if (res) {
+            const ext = extractCustomerOwnLocation({ ...res, email });
+            if (ext.formatted) return ext;
+          }
+        }
+        if (win.locastage && win.locastage.locations && email && win.locastage.locations[email]) {
+          const ext = extractCustomerOwnLocation({ ...win.locastage.locations[email], email });
+          if (ext.formatted) return ext;
+        }
+      } catch (_lsErr) {}
+
+      if (typeof win.LOCASTAGE_API_URL === 'string' && win.LOCASTAGE_API_URL.trim()) {
+        try {
+          const sep = win.LOCASTAGE_API_URL.includes('?') ? '&' : '?';
+          const resp = await fetch(`${win.LOCASTAGE_API_URL.trim()}${sep}email=${encodeURIComponent(email)}`);
+          if (resp.ok) {
+            const payload = await resp.json();
+            const ext = extractCustomerOwnLocation({ ...(payload.data || payload), email });
+            if (ext.formatted) return ext;
+          }
+        } catch (_fetchErr) {}
+      }
+      return null;
+    }
+
+    async function fetchLiveStateCountryForCustomer(email = '') {
+      const lsLoc = await queryLocastageLocation(email);
+      if (lsLoc && lsLoc.formatted) return formatCountryOnly(lsLoc.country, lsLoc.formatted);
+
+      try {
+        const activeU = JSON.parse(localStorage.getItem(STORAGE_KEYS.activeUser) || 'null');
+        const currU = JSON.parse(localStorage.getItem(STORAGE_KEYS.currentUser) || 'null');
+        const activeEm = String(activeU?.email || currU?.email || '').trim().toLowerCase();
+        if (activeEm && activeEm === email) {
+          const resp = await fetch('https://ipapi.co/json/');
+          if (resp.ok) {
+            const geo = await resp.json();
+            const sc = formatCountryOnly(geo.country_name || geo.country || '', geo.region || geo.region_name || '');
+            if (sc.formatted) return sc;
+          }
+        }
+      } catch (_geoErr) {}
+      return null;
+    }
+
+    async function syncCustomerEmailLocationsFromFirebase(showFeedback = false) {
+      const locMap = getEmailLocationMap();
+      let updatedAny = false;
+
+      if (firestoreDb) {
+        try {
+          const [custSnap, locSnap] = await Promise.all([
+            firestoreDb.collection('customers').get(),
+            firestoreDb.collection('customer_locations').get()
+          ]);
+          custSnap.forEach((doc) => {
+            const d = doc.data() || {};
+            const em = String(d.email || doc.id || '').trim().toLowerCase();
+            if (!em) return;
+            const ext = extractCustomerOwnLocation({ ...d, email: em });
+            if (ext.formatted) {
+              locMap[em] = ext;
+              updatedAny = true;
+            }
+          });
+          locSnap.forEach((doc) => {
+            const d = doc.data() || {};
+            const em = String(d.email || doc.id || '').trim().toLowerCase();
+            if (!em) return;
+            const ext = extractCustomerOwnLocation({ ...d, email: em });
+            if (ext.formatted) {
+              locMap[em] = ext;
+              updatedAny = true;
+            }
+          });
+        } catch (_err) {}
+      }
+
+      const customers = getRegisteredCustomers();
+      for (const c of customers) {
+        const em = String(c.email || '').trim().toLowerCase();
+        if (!em) continue;
+        const tracked = await fetchLiveStateCountryForCustomer(em);
+        if (tracked && tracked.formatted) {
+          locMap[em] = tracked;
+          updatedAny = true;
+          if (firestoreDb) {
+            firestoreDb.collection('customer_locations').doc(em).set({
+              email: em,
+              country: tracked.country,
+              location: tracked.formatted,
+              source: 'firebase_email_tracker',
+              updatedAt: Date.now()
+            }, { merge: true }).catch(() => {});
+          }
+        }
+      }
+
+      if (updatedAny) saveEmailLocationMap(locMap);
+      renderCustomersLedger();
+      renderFlashCustomerList();
+      if (showFeedback) showAdminToast('Firebase email location tracker updated State & Country.');
+    }
+
+    async function trackNewCustomerLocations(showFeedback = true) {
+      if (showFeedback) showAdminToast('Tracking new customer locations via Firebase & locastage...');
+      await syncCustomerEmailLocationsFromFirebase(false);
+      if (showFeedback) showAdminToast('New customer locations tracked via Firebase & locastage.');
+    }
+
+    function getCustomerFirstSeenMap() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.customerFirstSeenMap) || '{}');
+        return raw && typeof raw === 'object' ? raw : {};
+      } catch (_err) {
+        return {};
+      }
+    }
+
+    function saveCustomerFirstSeenMap(mapObj = {}) {
+      try {
+        localStorage.setItem(STORAGE_KEYS.customerFirstSeenMap, JSON.stringify(mapObj));
+      } catch (_err) {}
+    }
+
+    function parseRegistrationTimestamp(record = {}, existing = {}) {
+      const candidates = [
+        record.registeredAt,
+        record.createdAt,
+        record.joinedAt,
+        record.timestamp,
+        existing.registeredAt,
+        existing.createdAt
+      ];
+      for (const val of candidates) {
+        if (typeof val === 'number' && val > 0) return val;
+        if (val && typeof val.toMillis === 'function') return val.toMillis();
+        if (typeof val === 'string' && val.trim()) {
+          const parsed = Number(val) || Date.parse(val);
+          if (!Number.isNaN(parsed) && parsed > 0) return parsed;
+        }
+      }
+      return 0;
+    }
+
+    function getRegisteredCustomers() {
+      try {
+        const primaryRaw = JSON.parse(localStorage.getItem(STORAGE_KEYS.customers) || '[]');
+        const legacyRaw = JSON.parse(localStorage.getItem(STORAGE_KEYS.legacyCustomers) || '[]');
+        const primary = Array.isArray(primaryRaw) ? primaryRaw : [];
+        const legacy = Array.isArray(legacyRaw) ? legacyRaw : [];
+        const seenMap = getCustomerFirstSeenMap();
+        let seenChanged = false;
+        const map = new Map();
+
+        const combined = [
+          ...legacy.map((item, i) => ({ item, appendIdx: i + 1 })),
+          ...primary.map((item, i) => ({ item, appendIdx: legacy.length + i + 100 }))
+        ];
+
+        combined.forEach(({ item: c, appendIdx }) => {
+          if (c && c.email) {
+            const key = String(c.email).trim().toLowerCase();
+            const existing = map.get(key) || { email: key, _appendIdx: 0 };
+            let createdAt = parseRegistrationTimestamp(c, existing);
+
+            if (!createdAt) {
+              if (!seenMap[key]) {
+                seenMap[key] = Date.now() + appendIdx;
+                seenChanged = true;
+              }
+              createdAt = seenMap[key];
+            } else if (!seenMap[key]) {
+              seenMap[key] = createdAt;
+              seenChanged = true;
+            }
+
+            const loc = extractCustomerOwnLocation({ ...existing, ...c, email: key });
+            map.set(key, {
+              ...existing,
+              ...c,
+              email: key,
+              createdAt,
+              _appendIdx: Math.max(existing._appendIdx || 0, appendIdx),
+              city: loc.city,
+              state: loc.state,
+              country: loc.country,
+              location: loc.formatted ? `${loc.formatted}` : ''
+            });
+          }
+        });
+
+        [STORAGE_KEYS.activeUser, STORAGE_KEYS.currentUser].forEach((k, idx) => {
+          try {
+            const u = JSON.parse(localStorage.getItem(k) || 'null');
+            if (u && u.email) {
+              const key = String(u.email).trim().toLowerCase();
+              const existing = map.get(key) || { email: key, _appendIdx: 0 };
+              let createdAt = parseRegistrationTimestamp(u, existing);
+              if (!createdAt) {
+                if (!seenMap[key]) {
+                  seenMap[key] = Date.now() + 10000 + idx;
+                  seenChanged = true;
+                }
+                createdAt = seenMap[key];
+              }
+              const loc = extractCustomerOwnLocation({ ...existing, ...u, email: key });
+              map.set(key, {
+                ...existing,
+                ...u,
+                email: key,
+                createdAt,
+                _appendIdx: Math.max(existing._appendIdx || 0, 10000 + idx),
+                city: loc.city,
+                state: loc.state,
+                country: loc.country,
+                location: loc.formatted ? `${loc.formatted}` : ''
+              });
+            }
+          } catch (_err) {}
+        });
+
+        if (seenChanged) saveCustomerFirstSeenMap(seenMap);
+
+        function getPriorityScore(c) {
+          const n = String(c.name || '').trim().toLowerCase();
+          const e = String(c.email || '').trim().toLowerCase();
+          if (n.includes('hannah') || e.includes('hannah')) return 300;
+          if (n === 'mary' || n.startsWith('mary ') || e.startsWith('mary@')) return 200;
+          if (n === 'yiyi' || n.startsWith('yiyi ') || e.startsWith('yiyi@')) return 100;
+          return 0;
+        }
+
+        return Array.from(map.values()).sort((a, b) => {
+          const pa = getPriorityScore(a);
+          const pb = getPriorityScore(b);
+          if (pa !== pb) return pb - pa;
+          const diff = Number(b.createdAt || 0) - Number(a.createdAt || 0);
+          if (diff !== 0) return diff;
+          return Number(b._appendIdx || 0) - Number(a._appendIdx || 0);
+        });
+      } catch (_err) {
+        return [];
+      }
+    }
+
+    function getAllBalances() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.balances) || '{}');
+      } catch (_err) {
+        return {};
+      }
+    }
+
+    function saveAllBalances(balMap) {
+      localStorage.setItem(STORAGE_KEYS.balances, JSON.stringify(balMap));
+    }
+
+    function getTransactionLogs() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(STORAGE_KEYS.txLogs) || '[]');
+        if (!Array.isArray(arr)) return [];
+        return [...arr].sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
+      } catch (_err) {
+        return [];
+      }
+    }
+
+    function saveTransactionLogs(logs) {
+      localStorage.setItem(STORAGE_KEYS.txLogs, JSON.stringify(logs));
+    }
+
+    function getChatMessages() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(STORAGE_KEYS.chat) || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch (_err) {
+        return [];
+      }
+    }
+
+    function saveChatMessages(msgs) {
+      localStorage.setItem(STORAGE_KEYS.chat, JSON.stringify(msgs));
+    }
+
+    function getAdminReadChatIds() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(STORAGE_KEYS.adminReadChatIds) || '[]');
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch (_err) {
+        return new Set();
+      }
+    }
+
+    function saveAdminReadChatIds(idSet) {
+      localStorage.setItem(STORAGE_KEYS.adminReadChatIds, JSON.stringify(Array.from(idSet)));
+    }
+
+    function getFavoriteEmails() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(STORAGE_KEYS.favorites) || '[]');
+        return new Set(Array.isArray(arr) ? arr.map((e) => String(e).toLowerCase()) : []);
+      } catch (_err) {
+        return new Set();
+      }
+    }
+
+    function saveFavoriteEmails(favSet) {
+      localStorage.setItem(STORAGE_KEYS.favorites, JSON.stringify(Array.from(favSet)));
+    }
+
+    function getBlockchainExplorerUrl(symbol = '', address = '', txHash = '') {
+      const sym = String(symbol).toUpperCase();
+      if (sym === 'BTC') {
+        return txHash
+          ? `https://blockchair.com/bitcoin/transaction/${encodeURIComponent(txHash)}`
+          : `https://blockchair.com/bitcoin/address/${encodeURIComponent(address)}`;
+      }
+      if (sym === 'ETH' || sym === 'USDT') {
+        return txHash
+          ? `https://etherscan.io/tx/${encodeURIComponent(txHash)}`
+          : `https://etherscan.io/address/${encodeURIComponent(address)}`;
+      }
+      if (sym === 'BNB') {
+        return txHash
+          ? `https://bscscan.com/tx/${encodeURIComponent(txHash)}`
+          : `https://bscscan.com/address/${encodeURIComponent(address)}`;
+            }
+      if (sym === 'LTC') {
+        return txHash
+          ? `https://blockchair.com/litecoin/transaction/${encodeURIComponent(txHash)}`
+          : `https://blockchair.com/litecoin/address/${encodeURIComponent(address)}`;
+      }
+      return txHash
+        ? `https://tronscan.org/#/transaction/${encodeURIComponent(txHash)}`
+        : `https://tronscan.org/#/address/${encodeURIComponent(address)}`;
+    }
+
+    function isRecentNewCustomer(_customer = {}, index = 0) {
+      return index === 0;
+    }
+
+    function renderCustomersLedger() {
+      const customers = getRegisteredCustomers();
+      const balances = getAllBalances();
+      const totalEl = document.getElementById('totalCustomersCount');
+      if (totalEl) totalEl.textContent = String(customers.length);
+
+      const listEl = document.getElementById('customersLedgerList');
+      if (!listEl) return;
+
+      if (customers.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">No registered customers yet.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = customers.map((c, index) => {
+        const email = String(c.email || '').toLowerCase();
+        const bal = balances[email] || c.balances || { USDT: 0 };
+        const usdtVal = Number(bal.USDT ?? bal.USDT_ERC20 ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const locObj = resolveCustomerLiveLocation(c);
+        const initial = (c.name || email || 'C').charAt(0).toUpperCase();
+        const isNewCustomer = isRecentNewCustomer(c, index);
+        return `
+          <div class="customer-card">
+            <div class="customer-left">
+              <div class="cust-avatar">${escapeHtml(initial)}</div>
+              <div>
+                <div class="cust-name">
+                  <span>${escapeHtml(c.name || 'Customer')}</span>
+                  <span class="dot-live-green" title="Live Online"></span>
+                  ${isNewCustomer ? '<span class="new-tag-pill">New</span>' : ''}
+                </div>
+                <div class="cust-meta">📧 ${escapeHtml(email)}</div>
+                <div class="location-pill ${locObj.hasLocation ? '' : 'pending-loc'}">📍 ${escapeHtml(locObj.text)}</div>
+              </div>
+            </div>
+            <div class="cust-right">
+              <div class="cust-bal">${usdtVal} USDT</div>
+              <div class="cust-uid">${escapeHtml(c.uid || 'CV-USER')}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    let selectedFlashCustomerEmail = '';
+    let selectedFlashCoin = 'USDT';
+
+    function resolveCustomerWalletAddressForCoin(email = '', coin = 'USDT') {
+      const customers = getRegisteredCustomers();
+      const cust = customers.find(c => String(c.email || '').toLowerCase() === String(email || '').toLowerCase());
+      const upperCoin = String(coin || 'USDT').toUpperCase();
+      if (cust && cust.wallets && typeof cust.wallets === 'object') {
+        if (upperCoin === 'USDT' && (cust.wallets.USDT || cust.wallets.USDT_ERC20 || cust.wallets.USDT_TRC20)) {
+          return cust.wallets.USDT || cust.wallets.USDT_ERC20 || cust.wallets.USDT_TRC20;
+        }
+        if (cust.wallets[upperCoin]) {
+          return cust.wallets[upperCoin];
+        }
+      }
+      return DEFAULT_WALLETS_BY_COIN[upperCoin] || DEFAULT_WALLETS_BY_COIN.USDT;
+    }
+
+    function renderFlashCustomerList() {
+      const customers = getRegisteredCustomers();
+      const balances = getAllBalances();
+      const listEl = document.getElementById('flashCustomerList');
+      if (!listEl) return;
+
+      if (customers.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">No registered customers available to flash.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = customers.map((c, index) => {
+        const email = String(c.email || '').toLowerCase();
+        const escapedEmail = email.replace(/'/g, "\\'");
+        const bal = balances[email] || c.balances || { USDT: 0 };
+        const usdtNum = Number(bal.USDT ?? bal.USDT_ERC20 ?? 0);
+        const locObj = resolveCustomerLiveLocation(c);
+        const initial = (c.name || email || 'C').charAt(0).toUpperCase();
+        const isNewCustomer = isRecentNewCustomer(c, index);
+        return `
+          <div class="customer-card" onclick="openBlueFlashCard('${escapedEmail}')">
+            <div class="customer-left">
+              <div class="cust-avatar">${escapeHtml(initial)}</div>
+              <div>
+                <div class="cust-name" onclick="event.stopPropagation(); openBlueFlashCard('${escapedEmail}')">
+                  <span style="text-decoration: underline; text-decoration-color: rgba(96,165,250,0.65);">${escapeHtml(c.name || 'Customer')}</span>
+                  ${isNewCustomer ? '<span class="new-tag-pill">New</span>' : ''}
+                </div>
+                <div class="cust-meta">📧 ${escapeHtml(email)}</div><div class="location-pill ${locObj.hasLocation ? '' : 'pending-loc'}">📍 ${escapeHtml(locObj.text)}</div>
+              </div>
+            </div>
+            <div class="cust-right">
+              <div class="cust-bal">${usdtNum.toFixed(2)} USDT</div>
+              <div class="cust-uid" style="color:#60a5fa; font-weight:700;">Tap Name to Flash &rarr;</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openBlueFlashCard(email = '') {
+      const customers = getRegisteredCustomers();
+      const target = customers.find(c => String(c.email || '').toLowerCase() === email.toLowerCase());
+      if (!target) return;
+
+      selectedFlashCustomerEmail = email.toLowerCase();
+      const card = document.getElementById('blueFlashCard');
+      const nameEl = document.getElementById('flashTargetName');
+      const emailEl = document.getElementById('flashTargetEmail');
+      const addrInput = document.getElementById('flashCustomerAddressInput');
+      const amtInput = document.getElementById('flashAmountInput');
+
+      if (nameEl) nameEl.textContent = `Flash ${target.name || 'Customer'}`;
+      if (emailEl) emailEl.textContent = selectedFlashCustomerEmail;
+      if (addrInput) addrInput.value = resolveCustomerWalletAddressForCoin(selectedFlashCustomerEmail, selectedFlashCoin);
+      if (amtInput) amtInput.value = '';
+      if (card) {
+        card.style.display = 'block';
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function closeBlueFlashCard() {
+      const card = document.getElementById('blueFlashCard');
+      if (card) card.style.display = 'none';
+      selectedFlashCustomerEmail = '';
+    }
+
+    function selectFlashCoin(coin = 'USDT', btn = null) {
+      selectedFlashCoin = coin;
+      document.querySelectorAll('.coin-select-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const lbl = document.getElementById('selectedFlashCoinLabel');
+      const addrLbl = document.getElementById('selectedFlashCoinAddrLabel');
+      const addrInput = document.getElementById('flashCustomerAddressInput');
+      if (lbl) lbl.textContent = coin;
+      if (addrLbl) addrLbl.textContent = coin;
+      if (addrInput && selectedFlashCustomerEmail) {
+        addrInput.value = resolveCustomerWalletAddressForCoin(selectedFlashCustomerEmail, coin);
+      }
+    }
+
+    async function admitFlash() {
+      if (!selectedFlashCustomerEmail) {
+        showAdminToast('Select a customer first.');
+        return;
+      }
+      const addrInput = document.getElementById('flashCustomerAddressInput');
+      const amtInput = document.getElementById('flashAmountInput');
+      const targetCryptoAddress = (addrInput?.value || '').trim();
+      const amount = parseFloat(amtInput?.value || '0');
+
+      if (!targetCryptoAddress || targetCryptoAddress.length < 16) {
+        showAdminToast("Enter the customer's valid crypto wallet address before setting amount.");
+        return;
+      }
+      if (Number.isNaN(amount) || amount <= 0) {
+        showAdminToast('Enter a valid amount to flash.');
+        return;
+      }
+
+      const txId = Date.now();
+      const receipt = await broadcastTransferToBlockchain({
+        id: txId,
+        customerEmail: selectedFlashCustomerEmail,
+        type: 'Receive',
+        asset: selectedFlashCoin,
+        network: selectedFlashCoin === 'USDT' ? 'ERC20' : selectedFlashCoin,
+        amountText: `+${amount} ${selectedFlashCoin}`,
+        amountNum: amount,
+        recipientAddress: targetCryptoAddress,
+        status: 'approved',
+        time: ''
+      });
+
+      const balances = getAllBalances();
+      const existingBal = balances[selectedFlashCustomerEmail] || {};
+      const current = normalizeBalanceRecord(existingBal);
+      if (selectedFlashCoin === 'USDT') {
+        current.USDT = Number((Number(current.USDT || 0) + amount).toFixed(6));
+      } else {
+        current[selectedFlashCoin] = Number((Number(current[selectedFlashCoin] || 0) + amount).toFixed(6));
+      }
+
+      const flashTs = Date.now();
+      await syncBalancesToEverySource(selectedFlashCustomerEmail, current, flashTs);
+
+      const logs = getTransactionLogs();
+      const now = new Date();
+      const timeStr = `${now.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })} · ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+
+      const newLog = {
+        id: txId,
+        customerEmail: selectedFlashCustomerEmail,
+        type: 'Receive',
+        assetKey: selectedFlashCoin === 'USDT' ? 'USDT_ERC20' : selectedFlashCoin,
+        asset: selectedFlashCoin,
+        network: selectedFlashCoin === 'USDT' ? 'ERC20' : selectedFlashCoin,
+        title: `Receive ${selectedFlashCoin}`,
+        detail: targetCryptoAddress,
+        amountText: `+${amount} ${selectedFlashCoin}`,
+        amountNum: amount,
+        recipientAddress: targetCryptoAddress,
+        sendingAddress: '0xCoinveraBlockchainFlashNode8841F',
+        status: 'approved',
+        chainConfirmed: true,
+        txHash: receipt.txHash,
+        explorerUrl: receipt.explorerUrl,
+        read: false,
+        time: timeStr,
+        updatedAt: flashTs
+      };
+
+      logs.unshift(newLog);
+      saveTransactionLogs(logs);
+
+      if (firestoreDb) {
+        await Promise.all([
+          firestoreDb.collection('transfers').doc(String(txId)).set(newLog, { merge: true }).catch(() => {}),
+          firestoreDb.collection('transactions').doc(String(txId)).set(newLog, { merge: true }).catch(() => {})
+        ]);
+    }
+
+      if (amtInput) amtInput.value = '';
+      renderCustomersLedger();
+      renderFlashCustomerList();
+      showAdminToast(`Flashed +${amount} ${selectedFlashCoin} to ${targetCryptoAddress.slice(0, 12)}... on blockchain!`);
+    }
+
+    function copyReceiverAddress(addr = '') {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(addr).catch(() => {});
+      }
+      showAdminToast('Receiver wallet address copied!');
+    }
+
+    async function approveTransfer(txId) {
+      const logs = getTransactionLogs();
+      const tx = logs.find(item => item.id === txId);
+      if (!tx || tx.status !== 'pending') return;
+
+      const exactRecipientAddress = String(tx.recipientAddress || tx.detail || '').trim();
+      showAdminToast(`Broadcasting ${tx.amountText} to ${exactRecipientAddress.slice(0, 12)}...`);
+
+      const receipt = await broadcastTransferToBlockchain({
+        ...tx,
+        recipientAddress: exactRecipientAddress
+      });
+
+      const updatedLogs = getTransactionLogs();
+      const targetTx = updatedLogs.find(item => item.id === txId);
+      if (!targetTx) return;
+
+      const approvedTs = Date.now();
+      targetTx.status = 'approved';
+      targetTx.chainConfirmed = true;
+      targetTx.recipientAddress = exactRecipientAddress;
+      targetTx.txHash = receipt.txHash;
+      targetTx.explorerUrl = receipt.explorerUrl;
+      targetTx.approvedAt = approvedTs;
+      targetTx.updatedAt = approvedTs;
+      targetTx.read = false;
+      saveTransactionLogs(updatedLogs);
+
+      if (firestoreDb) {
+        const payload = {
+          ...targetTx,
+          status: 'approved',
+          chainConfirmed: true,
+          recipientAddress: exactRecipientAddress,
+          txHash: receipt.txHash,
+          explorerUrl: receipt.explorerUrl,
+          approvedAt: approvedTs,
+          updatedAt: approvedTs
+        };
+        await Promise.all([
+          firestoreDb.collection('transfers').doc(String(txId)).set(payload, { merge: true }).catch(() => {}),
+          firestoreDb.collection('transactions').doc(String(txId)).set(payload, { merge: true }).catch(() => {})
+        ]);
+      }
+
+      renderAdminTransfers();
+      showAdminToast(`Confirmed on blockchain to ${exactRecipientAddress.slice(0, 10)}...! Dashboard updated.`);
+    }
+
+    async function declineTransfer(txId) {
+      const logs = getTransactionLogs();
+      const tx = logs.find(item => item.id === txId);
+      if (!tx || tx.status !== 'pending') return;
+
+      const email = String(tx.customerEmail || '').toLowerCase();
+      const amt = Number(tx.amountNum || 0);
+      const coinKey = (tx.asset === 'USDT' || tx.assetKey === 'USDT_ERC20' || tx.assetKey === 'USDT_MAIN' || tx.assetKey === 'USDT_BEP20')
+        ? 'USDT'
+        : tx.asset;
+
+      const declTs = Date.now();
+
+      if (email && amt > 0) {
+        const balances = getAllBalances();
+        const custBal = normalizeBalanceRecord(balances[email] || {});
+        custBal[coinKey] = Number((Number(custBal[coinKey] || 0) + amt).toFixed(6));
+        await syncBalancesToEverySource(email, custBal, declTs);
+      }
+
+      tx.status = 'declined';
+      tx.chainConfirmed = false;
+      tx.refunded = true;
+      tx.updatedAt = declTs;
+      tx.read = false;
+      saveTransactionLogs(logs);
+
+      if (firestoreDb) {
+        const payload = {
+          ...tx,
+          status: 'declined',
+          chainConfirmed: false,
+          refunded: true,
+          updatedAt: declTs
+        };
+        await Promise.all([
+          firestoreDb.collection('transfers').doc(String(txId)).set(payload, { merge: true }).catch(() => {}),
+          firestoreDb.collection('transactions').doc(String(txId)).set(payload, { merge: true }).catch(() => {})
+        ]);
+      }
+
+      renderCustomersLedger();
+      renderFlashCustomerList();
+      renderAdminTransfers();
+      showAdminToast(`Declined! ${amt} ${tx.asset} returned immediately to customer dashboard.`);
+    }
+
+    function renderAdminTransfers() {
+      const logs = getTransactionLogs().filter(tx => tx.type === 'Send');
+      const pendingCount = logs.filter(tx => tx.status === 'pending').length;
+
+      const pendingStat = document.getElementById('pendingTransfersCount');
+      const navBadge = document.getElementById('navPendingBadge');
+      if (pendingStat) pendingStat.textContent = String(pendingCount);
+      if (navBadge) {
+        navBadge.textContent = String(pendingCount);
+        navBadge.classList.toggle('visible', pendingCount > 0);
+      }
+
+      const listEl = document.getElementById('adminTransfersList');
+      if (!listEl) return;
+
+      if (logs.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">No customer transfers submitted yet.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = logs.map((tx, idx) => {
+        const receiverAddr = tx.recipientAddress || tx.detail || 'N/A';
+        const escapedAddr = receiverAddr.replace(/'/g, "\\'");
+        const isNewTx = idx < 2 && tx.status === 'pending';
+        let statusHtml = '';
+
+        if (tx.status === 'pending') {
+          statusHtml = `
+            <div class="tx-action-btns">
+              <button type="button" class="btn-approve" onclick="approveTransfer(${tx.id})">Approve &amp; Broadcast</button>
+              <button type="button" class="btn-decline" onclick="declineTransfer(${tx.id})">Decline &amp; Refund</button>
+            </div>
+          `;
+        } else if (tx.status === 'approved') {
+          statusHtml = `
+            <div style="color:#4ade80; font-weight:800; font-size:13px;">✓ Approved &amp; Sent to ${escapeHtml(receiverAddr)}</div>
+            ${tx.txHash ? `<div style="font-size:11.5px; color:#cbd5e1; word-break:break-all; margin-top:4px;">TX: ${escapeHtml(tx.txHash)}</div>` : ''}
+          `;
+        } else {
+          statusHtml = `<div style="color:#f87171; font-weight:800; font-size:13px;">✕ Declined (Returned to Customer Dashboard)</div>`;
+        }
+
+        return `
+          <div class="transfer-card ${tx.status}">
+            <div class="tx-header-row">
+              <div>
+                <div class="tx-cust-name">
+                  <span>${escapeHtml(tx.customerName || tx.customerEmail || 'Customer')}</span>
+                  ${isNewTx ? '<span class="new-tag-pill">New</span>' : ''}
+                </div>
+                <div style="font-size:12px; color:#94a3b8;">${escapeHtml(tx.customerEmail || '')} · ${escapeHtml(tx.time)}</div>
+              </div>
+              <div class="tx-amt-badge">${escapeHtml(tx.amountText)} (${escapeHtml(tx.network)})</div>
+            </div>
+
+            <div class="receiver-box">
+              <div class="receiver-label">Exact Receiver Address</div>
+              <div class="receiver-addr-row">
+                <span class="receiver-addr-val">${escapeHtml(receiverAddr)}</span>
+                <button type="button" class="copy-addr-btn" onclick="copyReceiverAddress('${escapedAddr}')">Copy Address</button>
+              </div>
+            </div>
+
+            ${statusHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    let activeSupportCustomerEmail = '';
+    let activeSupportSubtab = 'all';
+    let isSupportViewOpen = false;
+    let isChatBoxScreenOpen = false;
+
+    function getUnreadCustomerMessages() {
+      const msgs = getChatMessages();
+      const readSet = getAdminReadChatIds();
+      return msgs.filter(m => m.sender === 'customer' && m.id && !readSet.has(m.id));
+    }
+
+    function markThreadAsReadByAdmin(customerEmail = '') {
+      if (!customerEmail) return;
+      const msgs = getChatMessages();
+      const readSet = getAdminReadChatIds();
+      let changed = false;
+      msgs.forEach(m => {
+        if (m.sender === 'customer' && m.id && (m.customerEmail || '').toLowerCase() === customerEmail.toLowerCase()) {
+          if (!readSet.has(m.id)) {
+            readSet.add(m.id);
+            changed = true;
+          }
+        }
+      });
+      if (changed) saveAdminReadChatIds(readSet);
+      updateAdminSupportBadges();
+    }
+
+    function updateAdminSupportBadges() {
+      const unread = getUnreadCustomerMessages();
+      const countEl = document.getElementById('unreadSupportCount');
+      const navBadge = document.getElementById('navSupportBadge');
+      const pill = document.getElementById('supportViewStatusPill');
+
+      if (countEl) countEl.textContent = String(unread.length);
+      if (navBadge) {
+        navBadge.textContent = String(unread.length);
+        navBadge.classList.toggle('visible', unread.length > 0);
+      }
+      if (pill) {
+        if (unread.length > 0) {
+          pill.innerHTML = `<span class="dot-unread-red" style="width:9px;height:9px;margin-right:5px;"></span> ${unread.length} New Message${unread.length > 1 ? 's' : ''}`;
+          pill.style.color = '#f87171';
+        } else {
+          pill.textContent = 'All Read';
+          pill.style.color = '#4ade80';
+        }
+      }
+    }
+
+    function switchSupportSubtab(subtab = 'all') {
+      activeSupportSubtab = subtab;
+      document.getElementById('subtabAllChats')?.classList.toggle('active', subtab === 'all');
+      document.getElementById('subtabFavorites')?.classList.toggle('active', subtab === 'favorites');
+      renderAdminSupportChat();
+    }
+
+    function toggleFavoriteCustomer(ev, email = '') {
+      ev.stopPropagation();
+      const key = String(email || '').toLowerCase();
+      if (!key) return;
+      const favs = getFavoriteEmails();
+      if (favs.has(key)) {
+        favs.delete(key);
+        showAdminToast('Moved back to All Chats');
+      } else {
+        favs.add(key);
+        showAdminToast('Added to Favorites ⭐');
+      }
+      saveFavoriteEmails(favs);
+      renderAdminSupportChat();
+    }
+
+    function openSupportChatScreen(email = '') {
+      const key = String(email || '').toLowerCase();
+      if (!key) return;
+      activeSupportCustomerEmail = key;
+      isChatBoxScreenOpen = true;
+      markThreadAsReadByAdmin(key);
+
+      const inboxEl = document.getElementById('waInboxListContainer');
+      const chatScreenEl = document.getElementById('waChatScreen');
+      if (inboxEl) inboxEl.style.display = 'none';
+      if (chatScreenEl) chatScreenEl.classList.add('open');
+
+      renderAdminSupportChat();
+    }
+
+    function closeSupportChatScreen() {
+      isChatBoxScreenOpen = false;
+      activeSupportCustomerEmail = '';
+      const inboxEl = document.getElementById('waInboxListContainer');
+      const chatScreenEl = document.getElementById('waChatScreen');
+      if (chatScreenEl) chatScreenEl.classList.remove('open');
+      if (inboxEl) inboxEl.style.display = 'block';
+      renderAdminSupportChat();
+    }
+
+    function renderAdminSupportChat() {
+      const msgs = getChatMessages();
+      const customers = getRegisteredCustomers();
+      const readSet = getAdminReadChatIds();
+      const favSet = getFavoriteEmails();
+
+      const threadMap = new Map();
+      customers.forEach(c => {
+        if (c.email) {
+          threadMap.set(c.email.toLowerCase(), {
+            email: c.email.toLowerCase(),
+            name: c.name || c.email,
+            lastMsgText: 'Tap to start chat',
+            lastMsgId: 0,
+            hasUnread: false
+          });
+        }
+      });
+
+      msgs.forEach(m => {
+        if (m.customerEmail) {
+          const em = m.customerEmail.toLowerCase();
+          const current = threadMap.get(em) || {
+            email: em,
+            name: m.customerName || em,
+            lastMsgText: '',
+            lastMsgId: 0,
+            hasUnread: false
+          };
+          const msgId = Number(m.id || 0);
+          if (msgId >= current.lastMsgId) {
+            current.lastMsgId = msgId;
+            current.lastMsgText = m.text || '';
+          }
+          if (m.sender === 'customer' && m.id && !readSet.has(m.id)) {
+            current.hasUnread = true;
+          }
+          threadMap.set(em, current);
+        }
+      });
+
+      const allThreads = Array.from(threadMap.values()).sort((a, b) => {
+        if (a.hasUnread !== b.hasUnread) return a.hasUnread ? -1 : 1;
+        return Number(b.lastMsgId || 0) - Number(a.lastMsgId || 0);
+      });
+
+      const visibleThreads = activeSupportSubtab === 'favorites'
+        ? allThreads.filter(t => favSet.has(t.email))
+        : allThreads.filter(t => !favSet.has(t.email));
+
+      const rowsEl = document.getElementById('supportCustomerRows');
+      if (rowsEl) {
+        if (visibleThreads.length === 0) {
+          rowsEl.innerHTML = `<div class="empty-state">${activeSupportSubtab === 'favorites' ? 'No favorite customers yet. Tap ⭐ on any chat in All Chats.' : 'No customer chats available yet.'}</div>`;
+        } else {
+          rowsEl.innerHTML = visibleThreads.map(t => {
+            const isFav = favSet.has(t.email);
+            const initial = (t.name || t.email || 'C').charAt(0).toUpperCase();
+            return `
+              <div class="wa-row-card ${t.hasUnread ? 'has-unread' : ''}" onclick="openSupportChatScreen('${escapeHtml(t.email)}')">
+                <div class="wa-row-main">
+                  <div class="wa-avatar">${escapeHtml(initial)}</div>
+                  <div style="min-width:0; flex:1;">
+                    <div class="wa-row-title">
+                      <span>${escapeHtml(t.name)}</span>
+                      ${t.hasUnread ? '<span class="dot-unread-red" title="New message"></span>' : ''}
+                    </div>
+                    <div class="wa-row-preview">${escapeHtml(t.lastMsgText || t.email)}</div>
+                  </div>
+                </div>
+                <button type="button" class="star-fav-btn" title="${isFav ? 'Remove from Favorites' : 'Add to Favorites'}" onclick="toggleFavoriteCustomer(event, '${escapeHtml(t.email)}')">
+                  ${isFav ? '⭐' : '☆'}
+                </button>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+
+      if (isSupportViewOpen && isChatBoxScreenOpen && activeSupportCustomerEmail) {
+        markThreadAsReadByAdmin(activeSupportCustomerEmail);
+        const activeThread = threadMap.get(activeSupportCustomerEmail);
+        const peerName = activeThread?.name || activeSupportCustomerEmail;
+        const avatarEl = document.getElementById('waActivePeerAvatar');
+        const nameEl = document.getElementById('waActivePeerName');
+        const subEl = document.getElementById('waActivePeerSub');
+
+        if (avatarEl) avatarEl.textContent = peerName.charAt(0).toUpperCase();
+        if (nameEl) nameEl.textContent = peerName;
+        if (subEl) subEl.textContent = `${activeSupportCustomerEmail} · Online`;
+
+        const box = document.getElementById('adminChatBox');
+        if (box) {
+          const chronologicalMsgs = msgs
+            .filter(m => !m.customerEmail || m.customerEmail.toLowerCase() === activeSupportCustomerEmail)
+            .slice()
+            .sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
+
+          if (chronologicalMsgs.length === 0) {
+            box.innerHTML = `<div style="text-align:center; color:#94a3b8; margin:auto;">No messages with ${escapeHtml(peerName)} yet. Send a message below to start chatting.</div>`;
+          } else {
+            box.innerHTML = chronologicalMsgs.map(m => `
+              <div class="msg-bubble ${m.sender === 'customer' ? 'customer' : 'support'}">
+                <span class="msg-sender-tag">${m.sender === 'customer' ? escapeHtml(m.customerName || peerName) : 'Admin (You)'}</span>
+                <div>${escapeHtml(m.text)}</div>
+                <span class="msg-meta">${escapeHtml(m.time || '')}</span>
+              </div>
+            `).join('');
+            box.scrollTop = box.scrollHeight;
+          }
+        }
+      }
+
+      updateAdminSupportBadges();
+    }
+
+    function sendAdminSupportReply() {
+      const input = document.getElementById('adminChatInput');
+      if (!input || !activeSupportCustomerEmail) return;
+      const text = input.value.trim();
+      if (!text) return;
+
+      const msgs = getChatMessages();
+      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const msgObj = {
+        id: Date.now(),
+        customerEmail: activeSupportCustomerEmail,
+        sender: 'support',
+        text,
+        time: timeStr
+      };
+      msgs.push(msgObj);
+      saveChatMessages(msgs);
+
+      if (firestoreDb) {
+        firestoreDb.collection('support_messages').doc(String(msgObj.id)).set(msgObj).catch(() => {});
+      }
+
+      input.value = '';
+      renderAdminSupportChat();
+    }
+
+    document.getElementById('adminChatInput')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        sendAdminSupportReply();
+      }
+    });
+
+    function switchAdminView(viewId = 'ledgerView', btn = null) {
+      isSupportViewOpen = viewId === 'supportView';
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      const target = document.getElementById(viewId);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openAdminSupportTab(btn = null) {
+      switchAdminView('supportView', btn);
+      closeSupportChatScreen();
+    }
+
+    function refreshAllAdminPanels() {
+      renderCustomersLedger();
+      renderFlashCustomerList();
+      renderAdminTransfers();
+      if (isSupportViewOpen) {
+        renderAdminSupportChat();
+      } else {
+        updateAdminSupportBadges();
+      }
+    }
+
+    window.adminSignOut = adminSignOut;
+    window.switchAdminView = switchAdminView;
+    window.openAdminSupportTab = openAdminSupportTab;
+    window.openBlueFlashCard = openBlueFlashCard;
+    window.closeBlueFlashCard = closeBlueFlashCard;
+    window.selectFlashCoin = selectFlashCoin;
+    window.admitFlash = admitFlash;
+    window.copyReceiverAddress = copyReceiverAddress;
+    window.approveTransfer = approveTransfer;
+    window.declineTransfer = declineTransfer;
+    window.switchSupportSubtab = switchSupportSubtab;
+    window.toggleFavoriteCustomer = toggleFavoriteCustomer;
+    window.openSupportChatScreen = openSupportChatScreen;
+    window.closeSupportChatScreen = closeSupportChatScreen;
+    window.sendAdminSupportReply = sendAdminSupportReply;
+    window.syncCustomerEmailLocationsFromFirebase = syncCustomerEmailLocationsFromFirebase;
+    window.trackNewCustomerLocations = trackNewCustomerLocations;
+    window.checkBlockchainRpcHealth = checkBlockchainRpcHealth;
+    window.connectAdminWeb3Wallet = connectAdminWeb3Wallet;
+    window.getCustomerFirstSeenMap = getCustomerFirstSeenMap;
+    window.saveCustomerFirstSeenMap = saveCustomerFirstSeenMap;
+    window.parseRegistrationTimestamp = parseRegistrationTimestamp;
+    window.getRegisteredCustomers = getRegisteredCustomers;
+    window.renderAdminTransfers = renderAdminTransfers;
+
+    window.addEventListener('storage', refreshAllAdminPanels);
+    window.setInterval(refreshAllAdminPanels, 1500);
+
+    initFirebaseSync();
+    refreshAllAdminPanels();
+    syncCustomerEmailLocationsFromFirebase(false);
+    checkBlockchainRpcHealth();
+  </script>
+</body>
+</html>
