@@ -1,0 +1,5226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Coinvera Wallet — Dashboard</title>
+  <style>
+    :root {
+      --bg-color: #0b1120;
+      --surface-color: #162032;
+      --surface-hover: #1e293b;
+      --border-color: #273549;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent-blue: #3b82f6;
+      --accent-blue-light: rgba(59, 130, 246, 0.16);
+      --accent-blue-border: #3b82f6;
+      --action-bg: #162032;
+      --nav-bg: #0f172a;
+      --pill-bg: #162032;
+      --shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
+      --warn-bg: rgba(239, 68, 68, 0.12);
+      --warn-border: rgba(239, 68, 68, 0.35);
+      --warn-text: #fca5a5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-primary);
+      padding-bottom: 92px;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 18px 16px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    /* Blue Floating Notification Card on Top */
+    .blue-toast-card {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-160%);
+      width: calc(100% - 32px);
+      max-width: 448px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 14px 18px;
+      box-shadow: 0 10px 25px rgba(37, 99, 235, 0.48);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 2000;
+      opacity: 0;
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
+    }
+
+    .blue-toast-card.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .blue-toast-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .blue-toast-text {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    /* Fast Dark MoonPay Modal */
+    @keyframes moonpayFloatMove {
+      0%, 100% {
+        transform: translateY(0px) scale(1) rotate(0deg);
+        box-shadow: 0 0 0 0 rgba(124, 92, 255, 0.55), 0 10px 24px rgba(124, 92, 255, 0.35);
+      }
+      50% {
+        transform: translateY(-7px) scale(1.06) rotate(-4deg);
+        box-shadow: 0 0 0 12px rgba(124, 92, 255, 0), 0 16px 30px rgba(124, 92, 255, 0.55);
+      }
+    }
+
+    @keyframes moonpaySweep {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(220%); }
+    }
+
+    .moonpay-dark-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: #070b14;
+      z-index: 1500;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      opacity: 0;
+      transition: opacity 0.14s ease;
+    }
+
+    .moonpay-dark-modal.open {
+      display: flex;
+      opacity: 1;
+    }
+
+    .moonpay-dark-sheet {
+      width: 100%;
+      max-width: 440px;
+      background-color: #0f172a;
+      border: 1px solid #24324a;
+      border-radius: 22px;
+      padding: 22px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+      color: #f8fafc;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .moonpay-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .moonpay-brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: rgba(124, 92, 255, 0.16);
+      border: 1px solid rgba(124, 92, 255, 0.45);
+      color: #c4b5fd;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .moonpay-close-btn {
+      background-color: #1e293b;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .moonpay-moving-stage {
+      background-color: #0b1120;
+      border: 1px solid #1e293b;
+      border-radius: 18px;
+      padding: 26px 16px;
+      text-align: center;
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .moonpay-moving-icon {
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #7c5cff, #4f46e5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+      animation: moonpayFloatMove 1.4s ease-in-out infinite;
+    }
+
+    .moonpay-progress-track {
+      width: 100%;
+      height: 4px;
+      background-color: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 14px;
+      position: relative;
+    }
+
+    .moonpay-progress-bar {
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, #7c5cff, #38bdf8);
+      border-radius: 999px;
+      animation: moonpaySweep 1.1s linear infinite;
+    }
+
+    /* Blue Sign-Out Confirmation Dashboard Card */
+    .signout-blue-card {
+      display: none;
+      width: 100%;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      border: 1px solid #60a5fa;
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-top: 14px;
+      box-shadow: 0 10px 26px rgba(37, 99, 235, 0.45);
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .signout-blue-card.visible {
+      display: block;
+    }
+
+    .signout-blue-card:active {
+      transform: scale(0.98);
+    }
+
+    .signout-green-text {
+      color: #22c55e;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+
+    .signout-blue-sub {
+      color: #e2e8f0;
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    /* Pulsing / Popping Status Dots */
+    @keyframes popGreen {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.75); }
+      70% { transform: scale(1.18); box-shadow: 0 0 0 9px rgba(34, 197, 94, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+
+    @keyframes popRed {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.9); }
+      70% { transform: scale(1.26); box-shadow: 0 0 0 11px rgba(239, 68, 68, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .status-dot.green-pop {
+      background-color: #22c55e;
+      animation: popGreen 1.35s infinite;
+    }
+
+    .status-dot.red-pop {
+      background-color: #ef4444;
+      animation: popRed 1.05s infinite;
+    }
+
+    .fab-status-dot {
+      position: absolute;
+      top: 1px;
+      right: 1px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid var(--bg-color);
+      display: none;
+    }
+
+    .fab-status-dot.green-pop {
+      display: block;
+      background-color: #22c55e;
+      animation: popGreen 1.35s infinite;
+    }
+
+    .fab-status-dot.red-pop {
+      display: block;
+      background-color: #ef4444;
+      animation: popRed 1.05s infinite;
+    }
+
+    /* Top Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .page-header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .back-btn {
+      background: none;
+      border: none;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+
+    .page-header h2 {
+      font-size: 20px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid #16a34a;
+      background-color: rgba(22, 163, 74, 0.14);
+      color: #22c55e;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .header-icons {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .chain-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #4ade80;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      color: var(--text-primary);
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+
+    .badge {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      background-color: #ef4444;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .badge.visible {
+      display: flex;
+    }
+
+    /* Balance Section */
+    .balance-section {
+      margin-bottom: 26px;
+    }
+
+    .balance-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-secondary);
+      font-size: 15px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .usdt-pill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background-color: rgba(38, 161, 123, 0.18);
+      color: #22c55e;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .eye-btn {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+    }
+
+    .balance-amount-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .balance-amount {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--text-primary);
+    }
+
+    /* Quick Actions */
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .action-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      text-decoration: none;
+      background: none;
+      border: none;
+    }
+
+    .action-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background-color: var(--action-bg);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease;
+    }
+
+    .action-item:active .action-circle {
+      transform: scale(0.94);
+    }
+
+    .action-circle.primary {
+      background-color: var(--accent-blue);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
+    }
+
+    .action-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    /* Assets Section */
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .section-sub {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    .asset-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .asset-card {
+      background-color: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .asset-card.selected {
+      background-color: var(--accent-blue-light);
+      border-color: var(--accent-blue-border);
+    }
+
+    .asset-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .coin-icon-wrapper {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      flex-shrink: 0;
+    }
+
+    .coin-icon-svg {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .network-badge-svg {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background-color: var(--surface-color);
+      border: 1.5px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 1px;
+    }
+
+    .asset-info h4 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .asset-symbol {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .asset-price {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-blue);
+    }
+
+    .asset-right {
+      text-align: right;
+    }
+
+    .asset-amount {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .asset-fiat {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* Coin Detail View */
+    .coin-detail-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 14px 0 20px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 18px;
+    }
+
+    .coin-detail-icon-wrap {
+      position: relative;
+      width: 74px;
+      height: 74px;
+      margin-bottom: 14px;
+    }
+
+    .coin-detail-icon-wrap .coin-icon-svg {
+      width: 74px;
+      height: 74px;
+    }
+
+    .coin-detail-icon-wrap .network-badge-svg {
+      width: 28px;
+      height: 28px;
+      border-width: 2px;
+    }
+
+    .coin-detail-balance {
+      font-size: 32px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .coin-detail-fiat {
+      font-size: 16px;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+
+    .coin-actions-row {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+    }
+
+    .coin-action-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .coin-action-circle {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background-color: var(--accent-blue);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+
+    .coin-action-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* Live Market Trade Card & Interval Picker */
+    .market-trade-card {
+      background-color: #0e1525;
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 16px 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .market-trade-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .market-pair-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+
+    .market-live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #4ade80;
+      background-color: rgba(34, 197, 94, 0.14);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .market-price-box {
+      text-align: right;
+    }
+
+    .market-live-price {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: 0.2px;
+    }
+
+    .market-change-text {
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .market-change-text.up {
+      color: #22c55e;
+    }
+
+    .market-change-text.down {
+      color: #ef4444;
+    }
+
+    .market-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 230px;
+      background-color: #090e1a;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .market-canvas-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .market-timeframes-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding-top: 4px;
+    }
+
+    .tf-mode-btn {
+      background: none;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .tf-mode-btn:hover {
+      background-color: var(--surface-hover);
+      color: var(--text-primary);
+    }
+
+    .tf-pill-btn {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .tf-pill-btn.active {
+      background-color: rgba(148, 163, 184, 0.18);
+      color: var(--text-primary);
+    }
+
+    .interval-selector-trigger {
+      background-color: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .interval-selector-trigger:active {
+      transform: scale(0.96);
+    }
+
+    /* Intervals Bottom Sheet Modal */
+    .intervals-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(2, 6, 23, 0.72);
+      z-index: 1600;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .intervals-backdrop.open {
+      display: flex;
+    }
+
+    .intervals-sheet {
+      width: 100%;
+      max-width: 480px;
+      background-color: #161d2e;
+      border-top: 1px solid #2a3754;
+      border-radius: 24px 24px 0 0;
+      padding: 12px 18px 28px;
+      box-shadow: 0 -12px 36px rgba(0, 0, 0, 0.65);
+    }
+
+    .intervals-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background-color: #475569;
+      margin: 0 auto 14px;
+    }
+
+    .intervals-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin-bottom: 18px;
+    }
+
+    .intervals-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .intervals-group-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+      margin-top: 14px;
+    }
+
+    .intervals-group-label:first-of-type {
+      margin-top: 0;
+    }
+
+    .intervals-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .interval-option-btn {
+      background-color: #202a40;
+      border: 1px solid transparent;
+      color: #e2e8f0;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 11px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.14s ease;
+    }
+
+    .interval-option-btn.selected {
+      background-color: #364566;
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+
+    /* Dedicated Send Screen */
+    .send-field-label {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .send-input-box {
+      width: 100%;
+      background-color: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 15px 16px;
+      font-size: 15px;
+      color: var(--text-primary);
+      outline: none;
+      margin-bottom: 6px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .send-input-box:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .send-input-box.wrong-network {
+      border-color: #ef4444;
+      background-color: rgba(239, 68, 68, 0.1);
+      color: #fca5a5;
+    }
+
+    .address-red-notice {
+      color: #ef4444;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: block;
+      line-height: 1.4;
+    }
+
+    .send-network-tag {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 22px;
+    }
+
+    .send-amount-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .send-amount-input {
+      border: none;
+      background: transparent;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-primary);
+      width: 70%;
+      outline: none;
+    }
+
+    .send-amount-unit {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .send-available-row {
+      text-align: right;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .insufficient-balance-alert {
+      display: none;
+      background-color: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+
+    .insufficient-balance-alert.visible {
+      display: block;
+    }
+
+    .primary-pill-btn {
+      width: 100%;
+      padding: 15px;
+      border-radius: 999px;
+      border: none;
+      background-color: var(--accent-blue);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    /* Pending / Approved / Declined Transfer Status Card */
+    .pending-green-card {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #ffffff;
+      border-radius: 22px;
+      padding: 24px 20px;
+      box-shadow: 0 12px 28px rgba(22, 163, 74, 0.35);
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .pending-green-card.declined-red-card {
+      background: linear-gradient(135deg, #dc2626, #991b1b);
+      box-shadow: 0 12px 28px rgba(220, 38, 38, 0.4);
+    }
+
+    .pending-card-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: rgba(255, 255, 255, 0.2);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .pending-card-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      line-height: 1.35;
+    }
+
+    .pending-card-amount {
+      font-size: 30px;
+      font-weight: 800;
+      margin: 14px 0;
+    }
+
+    .pending-card-sub {
+      font-size: 13.5px;
+      opacity: 0.96;
+      line-height: 1.45;
+    }
+
+    .pending-details-box {
+      background-color: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .tx-hash-inline-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.12);
+    }
+
+    .tx-hash-text {
+      color: #93c5fd;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      word-break: break-all;
+    }
+
+    /* Dedicated Receive Screen */
+    .receive-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .receive-coin-wrap {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      margin-bottom: 10px;
+    }
+
+    .receive-coin-wrap .coin-icon-svg {
+      width: 64px;
+      height: 64px;
+    }
+
+    .receive-coin-wrap .network-badge-svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .receive-coin-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .receive-network-pill {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background-color: var(--accent-blue-light);
+      color: var(--accent-blue);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .receive-warning-box {
+      background-color: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 13px;
+      line-height: 1.45;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .receive-qr-card {
+      background-color: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 20px 16px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .qr-wrapper {
+      width: 210px;
+      height: 210px;
+      margin: 0 auto 18px;
+      padding: 12px;
+      background-color: #e2e8f0;
+      border-radius: 16px;
+      border: 1px solid var(--border-color);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-center-logo {
+      position: absolute;
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background-color: #e2e8f0;
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .receive-address-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background-color: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .receive-address-text {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .inline-copy-btn {
+      background: none;
+      border: none;
+      color: var(--accent-blue);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    /* History & Transaction Feed */
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 20px;
+      scrollbar-width: none;
+    }
+
+    .filter-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-pill {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: none;
+      background-color: var(--pill-bg);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .filter-pill.active {
+      background-color: var(--accent-blue);
+      color: #ffffff;
+    }
+
+    /* Status Cards for Notifications & History */
+    .tx-item-card {
+      background-color: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .tx-item-card.status-pending {
+      border: 1.5px solid rgba(250, 204, 21, 0.7);
+      background: linear-gradient(145deg, rgba(202, 138, 4, 0.16), rgba(30, 41, 59, 0.55));
+    }
+
+    .tx-item-card.status-processing,
+    .tx-item-card.status-approved {
+      border: 1.5px solid #22c55e;
+      background: linear-gradient(145deg, rgba(22, 163, 74, 0.24), rgba(20, 83, 45, 0.4));
+    }
+
+    .tx-item-card.status-declined {
+      border: 1.5px solid #ef4444;
+      background: linear-gradient(145deg, rgba(220, 38, 38, 0.26), rgba(127, 29, 29, 0.44));
+    }
+
+    .tx-item-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tx-item-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .tx-badge-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background-color: var(--accent-blue-light);
+      color: var(--accent-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .tx-badge-icon.yellow {
+      background-color: rgba(250, 204, 21, 0.2);
+      color: #facc15;
+    }
+
+    .tx-badge-icon.green {
+      background-color: rgba(34, 197, 94, 0.24);
+      color: #4ade80;
+    }
+
+    .tx-badge-icon.red {
+      background-color: rgba(239, 68, 68, 0.24);
+      color: #f87171;
+    }
+
+    .tx-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pending-word-yellow {
+      color: #facc15;
+      font-weight: 800;
+    }
+
+    .unread-pill {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      background-color: #3b82f6;
+      color: #ffffff;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .read-pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .tx-sub {
+      font-size: 12px;
+      color: #e2e8f0;
+      margin-top: 4px;
+      word-break: break-all;
+      line-height: 1.45;
+    }
+
+    .tx-addr-box {
+      background-color: rgba(11, 17, 32, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      color: #cbd5e1;
+      line-height: 1.45;
+      word-break: break-all;
+    }
+
+    .tx-amount {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--accent-blue);
+      text-align: right;
+    }
+
+    .tx-amount.yellow {
+      color: #facc15;
+    }
+
+    .tx-amount.green {
+      color: #4ade80;
+    }
+
+    .tx-amount.red {
+      color: #f87171;
+    }
+
+    .tx-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tx-status-pill {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tx-status-pill.yellow {
+      background-color: rgba(250, 204, 21, 0.2);
+      color: #facc15;
+    }
+
+    .tx-status-pill.green {
+      background-color: rgba(34, 197, 94, 0.25);
+      color: #4ade80;
+    }
+
+    .tx-status-pill.red {
+      background-color: rgba(239, 68, 68, 0.25);
+      color: #fca5a5;
+    }
+
+    .empty-history {
+      text-align: center;
+      padding: 64px 20px;
+      color: var(--text-secondary);
+    }
+
+    .empty-history-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background-color: var(--pill-bg);
+      color: var(--accent-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+    }
+
+    .empty-history h4 {
+      color: var(--text-primary);
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+
+    .empty-history p {
+      font-size: 13px;
+    }
+
+    /* Profile & Settings View */
+    .profile-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .profile-avatar-large {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      border: 3px solid #16a34a;
+      background-color: rgba(22, 163, 74, 0.14);
+      color: #22c55e;
+      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.2);
+      overflow: hidden;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .profile-name-display {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .profile-email-display {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .signout-btn {
+      padding: 8px 22px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background-color: var(--surface-color);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .settings-card {
+      background-color: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .settings-card-header {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--accent-blue);
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 14px;
+      gap: 10px;
+    }
+
+    .detail-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .detail-label {
+      color: var(--text-secondary);
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .detail-value {
+      color: var(--text-primary);
+      font-weight: 600;
+      text-align: right;
+      word-break: break-all;
+    }
+
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .settings-row-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .settings-row-title {
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .settings-row-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .copy-btn {
+      padding: 7px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-color);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+        /* Live Support Communications Card & WhatsApp-Style Dark/Green Chat View */
+    .live-support-card {
+      background: linear-gradient(135deg, rgba(0, 168, 132, 0.16), rgba(22, 32, 50, 0.95));
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      border-radius: 18px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .live-support-card:active {
+      transform: scale(0.99);
+    }
+
+    .wa-chat-header-card {
+      background-color: #1f2c34;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px 16px 0 0;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .wa-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #25d366, #128c7e);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .chat-box-container {
+      background-color: #0b141a;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 18px 18px;
+      border-left: 1px solid #1f2c34;
+      border-right: 1px solid #1f2c34;
+      padding: 14px 12px;
+      height: 350px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chat-msg {
+      max-width: 82%;
+      padding: 9px 13px 7px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.4;
+      word-wrap: break-word;
+      position: relative;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+
+    .chat-msg.support, .chat-msg.admin {
+      align-self: flex-start;
+      background-color: #202c33;
+      color: #e9edef;
+      border-top-left-radius: 3px;
+    }
+
+    .chat-msg.customer {
+      align-self: flex-end;
+      background-color: #005c4b;
+      color: #e9edef;
+      border-top-right-radius: 3px;
+    }
+
+    .chat-msg-sender {
+      font-size: 11px;
+      font-weight: 700;
+      color: #25d366;
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    .chat-msg-time {
+      font-size: 10px;
+      color: rgba(233, 237, 239, 0.68);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+
+    .wa-ticks {
+      color: #53bdeb;
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    .chat-input-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background-color: #1f2c34;
+      padding: 10px 12px;
+      border-radius: 0 0 16px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: none;
+    }
+
+    .chat-input-field {
+      flex: 1;
+      background-color: #2a3942;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 16px;
+      color: #e9edef;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .chat-input-field::placeholder {
+      color: #8696a0;
+    }
+
+    .chat-send-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background-color: #00a884;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(0, 168, 132, 0.35);
+    }
+
+    /* Floating Chat Button */
+    .fab-chat {
+      position: fixed;
+      bottom: 78px;
+      right: 18px;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background-color: #00a884;
+      color: #fff;
+      border: none;
+      box-shadow: 0 6px 18px rgba(0, 168, 132, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 20;
+    }
+
+    .fab-chat.hidden {
+      display: none !important;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background-color: var(--nav-bg);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0 14px;
+      z-index: 10;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    .nav-item.active {
+      color: var(--accent-blue);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Blue Floating Notification Card on Top -->
+  <div id="blueToast" class="blue-toast-card" role="status" aria-live="polite">
+    <div class="blue-toast-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+    </div>
+    <div class="blue-toast-text" id="blueToastMessage">Notification</div>
+  </div>
+
+  <!-- Fast Dark MoonPay Modal -->
+  <div id="moonpayDarkModal" class="moonpay-dark-modal" role="dialog" aria-modal="true" aria-labelledby="moonpayModalTitle">
+    <div class="moonpay-dark-sheet">
+      <div class="moonpay-top-bar">
+        <span class="moonpay-brand-pill">
+          <span class="status-dot green-pop" style="width:8px;height:8px;"></span>
+          <span>MoonPay · Dark Mode</span>
+        </span>
+        <button type="button" class="moonpay-close-btn" onclick="closeMoonPayDarkModal()" aria-label="Close MoonPay">&times;</button>
+      </div>
+
+      <div class="moonpay-moving-stage">
+        <div class="moonpay-moving-icon" aria-hidden="true">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 3C7.03 3 3 7.03 3 12C3 16.97 7.03 21 12 21C16.97 21 21 16.97 21 12C21 7.03 16.97 3 12 3ZM15.4 13.6L11.2 16.2C10.5 16.6 9.6 16.1 9.6 15.3V8.7C9.6 7.9 10.5 7.4 11.2 7.8L15.4 10.4C16.1 10.8 16.1 11.8 15.4 12.2V13.6Z" fill="#FFFFFF"/>
+          </svg>
+        </div>
+        <div id="moonpayModalTitle" style="font-size:18px;font-weight:800;color:#f8fafc;margin-bottom:6px;">
+          Opening MoonPay (Ethereum · ETH)
+        </div>
+        <div id="moonpayModalSub" style="font-size:13px;color:#94a3b8;line-height:1.45;">
+          Preparing dark checkout session...
+        </div>
+        <div class="moonpay-progress-track">
+          <div class="moonpay-progress-bar"></div>
+        </div>
+      </div>
+
+      <a id="moonpayDirectLaunchLink" href="https://buy.moonpay.com/?currencyCode=eth&theme=dark" target="_blank" rel="noopener noreferrer" class="primary-pill-btn" style="background:linear-gradient(135deg,#7c5cff,#4f46e5);box-shadow:0 6px 18px rgba(124,92,255,0.4);">
+        Continue to MoonPay Dark Checkout
+      </a>
+    </div>
+  </div>
+
+  <!-- Chart Intervals Bottom Sheet Modal -->
+  <div id="intervalsModal" class="intervals-backdrop" role="dialog" aria-modal="true" aria-labelledby="intervalsModalTitle">
+    <div class="intervals-sheet">
+      <div class="intervals-handle"></div>
+      <div class="intervals-header">
+        <span id="intervalsModalTitle" class="intervals-title">Intervals</span>
+      </div>
+
+      <div class="intervals-group-label">Minutes</div>
+      <div class="intervals-grid">
+        <button type="button" class="interval-option-btn" data-interval="1m" onclick="selectChartInterval('1m')">1m</button>
+        <button type="button" class="interval-option-btn" data-interval="5m" onclick="selectChartInterval('5m')">5m</button>
+        <button type="button" class="interval-option-btn" data-interval="15m" onclick="selectChartInterval('15m')">15m</button>
+        <button type="button" class="interval-option-btn selected" data-interval="30m" onclick="selectChartInterval('30m')">30m</button>
+      </div>
+
+      <div class="intervals-group-label">Hours</div>
+      <div class="intervals-grid">
+        <button type="button" class="interval-option-btn" data-interval="1H" onclick="selectChartInterval('1H')">1H</button>
+        <button type="button" class="interval-option-btn" data-interval="4H" onclick="selectChartInterval('4H')">4H</button>
+        <button type="button" class="interval-option-btn" data-interval="8H" onclick="selectChartInterval('8H')">8H</button>
+        <button type="button" class="interval-option-btn" data-interval="12H" onclick="selectChartInterval('12H')">12H</button>
+      </div>
+
+      <div class="intervals-group-label">Days</div>
+      <div class="intervals-grid">
+        <button type="button" class="interval-option-btn" data-interval="1D" onclick="selectChartInterval('1D')">1D</button>
+        <button type="button" class="interval-option-btn" data-interval="3D" onclick="selectChartInterval('3D')">3D</button>
+        <button type="button" class="interval-option-btn" data-interval="1W" onclick="selectChartInterval('1W')">1W</button>
+        <button type="button" class="interval-option-btn" data-interval="1M" onclick="selectChartInterval('1M')">1M</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- ================= HOME VIEW ================= -->
+    <div id="homeView" class="view active">
+      <header class="header">
+        <div class="avatar" id="homeAvatar" onclick="switchTab('settings')" title="Profile">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </div>
+        <div class="header-icons">
+          <span class="chain-status-pill" onclick="openBlockchainLedgerInHistory()" title="Blockchain Status">
+            <span class="status-dot green-pop" style="width:8px; height:8px;"></span>
+            <span>Blockchain Connected</span>
+          </span>
+
+          <button type="button" class="icon-btn" title="Transaction Notifications" onclick="openNotificationsView()">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span class="badge" id="txNotificationBadge">0</span>
+          </button>
+
+          <button type="button" class="icon-btn" onclick="switchTab('settings')" title="Settings">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Balance: USDT -->
+      <section class="balance-section">
+        <div class="balance-label">
+          <span>Available balance</span>
+          <span class="usdt-pill-tag">
+            <svg width="13" height="13" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="32" cy="32" r="32" fill="#26A17B"/>
+              <path d="M35.8 34.4v0c-.2 0-1.3.1-3.8.1-2 0-3.3-.1-3.8-.1v0c-7.5-.3-13.1-1.6-13.1-3.2 0-1.6 5.6-2.9 13.1-3.2v5.1c.5 0 1.9.1 3.8.1 2.3 0 3.5-.1 3.8-.1V28c7.5.3 13.1 1.6 13.1 3.2 0 1.6-5.6 2.9-13.1 3.2zm0-6.9v-4.6H46v-7H18v7h10.2v4.6c-8.5.4-14.9 2.1-14.9 4.1 0 2 6.4 3.7 14.9 4.1v14.6h7.6V35.7c8.5-.4 14.9-2.1 14.9-4.1 0-2-6.4-3.7-14.9-4.1z" fill="#FFFFFF"/>
+            </svg>
+            USDT ERC20
+          </span>
+          <button type="button" class="eye-btn" id="toggleBalance" aria-label="Toggle balance visibility">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+        <div class="balance-amount-row">
+          <div class="balance-amount">$<span id="mainUsdtBalance" data-real="0.00">0.00</span></div>
+        </div>
+      </section>
+
+           <!-- Quick Action Buttons -->
+      <section class="actions-grid">
+        <button type="button" class="action-item" onclick="openAssetSelector('send')">
+          <div class="action-circle">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="7" y1="17" x2="17" y2="7"/>
+              <polyline points="7 7 17 7 17 17"/>
+            </svg>
+          </div>
+          <span class="action-label">Send</span>
+        </button>
+
+        <button type="button" class="action-item" onclick="openAssetSelector('receive')">
+          <div class="action-circle">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="17" y1="7" x2="7" y2="17"/>
+              <polyline points="17 17 7 17 7 7"/>
+            </svg>
+          </div>
+          <span class="action-label">Receive</span>
+        </button>
+
+        <button type="button" class="action-item" onclick="openMoonPayCheckout('ETH')">
+          <div class="action-circle primary">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="5" width="20" height="14" rx="2"/>
+              <line x1="2" y1="10" x2="22" y2="10"/>
+            </svg>
+          </div>
+          <span class="action-label">Buy</span>
+        </button>
+      </section>
+
+      <!-- Assets List -->
+      <section>
+        <h3 class="section-title">Assets</h3>
+        <div class="asset-list" id="homeAssetList"></div>
+      </section>
+    </div>
+
+    <!-- ================= TRANSACTION NOTIFICATIONS VIEW ================= -->
+    <div id="notificationsView" class="view">
+      <div class="page-header">
+        <div class="page-header-left">
+          <button type="button" class="back-btn" onclick="switchTab('home')">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"/>
+              <polyline points="12 19 5 12 12 5"/>
+            </svg>
+          </button>
+          <h2>Notifications</h2>
+        </div>
+      </div>
+
+      <div id="notificationsListContainer"></div>
+    </div>
+
+    <!-- ================= COIN DETAIL VIEW (LIVE MARKET TRADE) ================= -->
+    <div id="coinDetailView" class="view">
+      <div class="page-header">
+        <div class="page-header-left">
+          <button type="button" class="back-btn" onclick="switchTab('home')">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"/>
+              <polyline points="12 19 5 12 12 5"/>
+            </svg>
+          </button>
+          <h2 id="detailTitle">USDT · ERC20</h2>
+        </div>
+      </div>
+
+      <div class="coin-detail-hero">
+        <div class="coin-detail-icon-wrap" id="detailIconWrap"></div>
+        <div class="coin-detail-balance" id="detailBalance">0.00 USDT</div>
+        <div class="coin-detail-fiat" id="detailFiat">$0.00</div>
+
+        <div class="coin-actions-row">
+          <button type="button" class="coin-action-btn" onclick="openSendPage(activeCoinKey)">
+            <div class="coin-action-circle">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="7" y1="17" x2="17" y2="7"/>
+                <polyline points="7 7 17 7 17 17"/>
+              </svg>
+            </div>
+            <span class="coin-action-label">Send</span>
+          </button>
+
+          <button type="button" class="coin-action-btn" onclick="openReceivePage(activeCoinKey)">
+            <div class="coin-action-circle">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="17" y1="7" x2="7" y2="17"/>
+                <polyline points="17 17 7 17 7 7"/>
+              </svg>
+            </div>
+            <span class="coin-action-label">Receive</span>
+          </button>
+
+          <button type="button" class="coin-action-btn" onclick="openMoonPayCheckout(getAssetByKey(activeCoinKey).symbol)">
+            <div class="coin-action-circle">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9" cy="21" r="1"/>
+                <circle cx="20" cy="21" r="1"/>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+              </svg>
+            </div>
+            <span class="coin-action-label">Buy</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Market Trade Section -->
+      <div id="coinMarketTradeContainer">
+        <div class="market-trade-card">
+          <div class="market-trade-top">
+            <div>
+              <div class="market-pair-label">
+                <span id="marketPairTitle">BTC / USD</span>
+                <span class="market-live-pill">
+                  <span class="status-dot green-pop" style="width:6px;height:6px;"></span>
+                  <span>Live Market Trade</span>
+                </span>
+              </div>
+              <div id="marketAssetSubName" style="font-size:12px;color:var(--text-secondary);">Bitcoin · Spot Market</div>
+            </div>
+
+            <div class="market-price-box">
+              <div id="marketLivePrice" class="market-live-price">$77,142.50</div>
+              <div id="marketLiveChange" class="market-change-text up">+$1,240.10 (+1.63%)</div>
+            </div>
+          </div>
+
+          <div class="market-canvas-wrap">
+            <canvas id="liveMarketCanvas"></canvas>
+          </div>
+
+          <div class="market-timeframes-bar">
+            <button type="button" class="tf-mode-btn" id="toggleChartModeBtn" title="Toggle Candlestick / Line Chart" onclick="toggleMarketChartMode()">
+              <svg id="chartModeIconSvg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+              </svg>
+            </button>
+
+            <button type="button" class="tf-pill-btn" data-tf="15m" onclick="selectQuickTimeframe('15m')">15m</button>
+            <button type="button" class="tf-pill-btn" data-tf="1H" onclick="selectQuickTimeframe('1H')">1H</button>
+            <button type="button" class="tf-pill-btn" data-tf="4H" onclick="selectQuickTimeframe('4H')">4H</button>
+            <button type="button" class="tf-pill-btn active" data-tf="1D" onclick="selectQuickTimeframe('1D')">1D</button>
+            <button type="button" class="tf-pill-btn" data-tf="1W" onclick="selectQuickTimeframe('1W')">1W</button>
+            <button type="button" class="tf-pill-btn" data-tf="1M" onclick="selectQuickTimeframe('1M')">1M</button>
+
+            <button type="button" class="interval-selector-trigger" onclick="openIntervalsModal()" title="Choose Chart Interval">
+              <span id="activeIntervalLabel">30m</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="7 9 12 4 17 9"/>
+                <polyline points="7 15 12 20 17 15"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= SELECT ASSET FOR SEND / RECEIVE ================= -->
+    <div id="selectAssetView" class="view">
+      <div class="page-header">
+        <div class="page-header-left">
+          <button type="button" class="back-btn" onclick="switchTab('home')">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"/>
+              <polyline points="12 19 5 12 12 5"/>
+            </svg>
+          </button>
+          <h2 id="selectAssetHeading">Select Asset</h2>
+        </div>
+      </div>
+      <p class="section-sub" id="selectAssetSub">Choose a crypto asset to continue.</p>
+      <div class="asset-list" id="selectorAssetList"></div>
+    </div>
+
+    <!-- ================= DEDICATED SEND CRYPTO VIEW ================= -->
+    <div id="sendCryptoView" class="view">
+      <div class="page-header">
+        <div class="page-header-left">
+          <button type="button" class="back-btn" id="sendBackBtn">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"/>
+              <polyline points="12 19 5 12 12 5"/>
+            </svg>
+          </button>
+          <h2 id="sendPageTitle">Send USDT</h2>
+        </div>
+      </div>
+
+      <label class="send-field-label" for="sendRecipientInput">To (Receiving Wallet Address)</label>
+      <input type="text" id="sendRecipientInput" class="send-input-box" placeholder="Enter receiving wallet address" />
+      <div class="address-red-notice" id="sendAddressRedNotice">Enter full corrected address</div>
+      <div class="send-network-tag" id="sendNetworkLabel">Network: ERC20</div>
+
+      <label class="send-field-label" for="sendAmountInput">Amount</label>
+      <div class="send-amount-wrap">
+        <input type="number" step="any" id="sendAmountInput" class="send-amount-input" placeholder="0" />
+        <span class="send-amount-unit" id="sendAmountSymbol">USDT</span>
+      </div>
+      <div class="send-available-row" id="sendAvailableText">Available: 0.00 USDT</div>
+
+      <div id="insufficientBalanceAlert" class="insufficient-balance-alert">
+        Insufficient balance
+      </div>
+
+      <button type="button" class="primary-pill-btn" id="previewSendBtn">Preview send</button>
+    </div>
+
+    <!-- ================= TRANSFER STATUS VIEW ================= -->
+    <div id="pendingTransferView" class="view">
+      <div class="page-header">
+        <div class="page-header-left">
+          <button type="button" class="back-btn" onclick="switchTab('history')" title="Back to History">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"/>
+              <polyline points="12 19 5 12 12 5"/>
+            </svg>
+          </button>
+          <h2>Transfer Status</h2>
+        </div>
+      </div>
+
+      <div id="pendingStatusCard" class="pending-green-card">
+        <div class="pending-card-badge">
+          <span class="status-dot green-pop" style="background-color:#ffffff;"></span>
+          <span id="pendingCardBadgeText">Pending</span>
+        </div>
+        <div class="pending-card-title" id="pendingCardTitleText">Pending Transfer</div>
+        <div class="pending-card-amount" id="pendingPreviewAmount">-0.00 USDT</div>
+        <div class="pending-card-sub" id="pendingCardSubText">
+          Exact amount has been deducted from your balance and queued for confirmation.
+        </div>
+      </div>
+
+      <div class="pending-details-box">
+        <div class="detail-row">
+          <span class="detail-label">Transfer ID</span>
+          <span class="detail-value" id="pendingPreviewTxId">#--</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Asset &amp; Network</span>
+          <span class="detail-value" id="pendingPreviewAsset">Tether USDT · ERC20</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Sending Address</span>
+          <span class="detail-value" id="pendingPreviewSendingAddr" style="max-width: 215px; font-size: 12px;">0x...</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Receiving Address</span>
+          <span class="detail-value" id="pendingPreviewAddress" style="max-width: 215px; font-size: 12px;">0x...</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Date &amp; Time</span>
+          <span class="detail-value" id="pendingPreviewDateTime">--</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Status</span>
+          <span class="detail-value" id="pendingPreviewStatusText" style="color: #facc15;">Pending</span>
+        </div>
+        <div class="detail-row" id="pendingTxHashRow" style="display:none;">
+          <span class="detail-label">Transaction Hash</span>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:225px;">
+            <span id="pendingPreviewTxHashText" class="tx-hash-text">--</span>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="primary-pill-btn" onclick="switchTab('history')">Back to History</button>
+    </div>
+
+    <!-- ================= DEDICATED RECEIVE CRYPTO VIEW ================= -->
+    <div id="receiveCryptoView" class="view">
+      <div class="page-header">
+        <div class="page-header-left">
+          <button type="button" class="back-btn" id="receiveBackBtn">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"/>
+              <polyline points="12 19 5 12 12 5"/>
+            </svg>
+          </button>
+          <h2 id="receiveHeaderTitle">Receive</h2>
+        </div>
+      </div>
+
+      <div class="receive-hero">
+        <div class="receive-coin-wrap" id="receiveCoinDiagram"></div>
+        <div class="receive-coin-title" id="receiveCoinName">Tether USDT (ERC20)</div>
+        <span class="receive-network-pill" id="receiveNetworkBadge">ERC20 Network</span>
+      </div>
+
+      <div class="receive-warning-box" id="receiveWarningText">
+        Please verify the wallet address and network before making a deposit. Only send Tether USDT (ERC20) assets to this address. Sending any other assets will result in permanent loss.
+      </div>
+
+      <div class="receive-qr-card">
+        <div class="qr-wrapper">
+          <div id="qrCodeSvgSlot"></div>
+          <div class="qr-center-logo" id="qrCenterLogoSlot"></div>
+        </div>
+
+        <div class="receive-address-bar">
+          <span class="receive-address-text" id="receiveAddressDisplay">0x7050d6a8189E335bAFCe61B2636E822b8c5117DA</span>
+          <button type="button" class="inline-copy-btn" onclick="copyReceiveAddress()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            <span>Copy</span>
+          </button>
+        </div>
+
+        <button type="button" class="primary-pill-btn" onclick="copyReceiveAddress()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          <span id="copyDepositLabel">Copy Deposit Address</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ================= HISTORY & BLOCKCHAIN LEDGER VIEW ================= -->
+    <div id="historyView" class="view">
+      <div class="page-header">
+        <div class="page-header-left">
+          <button type="button" class="back-btn" onclick="switchTab('home')">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"/>
+              <polyline points="12 19 5 12 12 5"/>
+            </svg>
+          </button>
+          <h2 id="historyViewTitle">History</h2>
+        </div>
+      </div>
+
+
+        <div class="filter-row">
+        <button type="button" class="filter-pill active" data-filter="All" onclick="filterHistory('All', this)">All</button>
+        <button type="button" class="filter-pill" data-filter="Ledger" onclick="filterHistory('Ledger', this)">Blockchain Ledger</button>
+        <button type="button" class="filter-pill" data-filter="Receive" onclick="filterHistory('Receive', this)">Received</button>
+        <button type="button" class="filter-pill" data-filter="Send" onclick="filterHistory('Send', this)">Sent</button>
+        <button type="button" class="filter-pill" data-filter="Buy" onclick="filterHistory('Buy', this)">Buy</button>
+      </div>
+
+      <div id="historyListContainer"></div>
+    </div>
+
+    <!-- ================= SETTINGS / PROFILE VIEW ================= -->
+    <div id="settingsView" class="view">
+      <div class="page-header">
+        <div class="page-header-left">
+          <button type="button" class="back-btn" onclick="switchTab('home')">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"/>
+              <polyline points="12 19 5 12 12 5"/>
+            </svg>
+          </button>
+          <h2>Profile</h2>
+        </div>
+      </div>
+
+      <div class="profile-hero">
+        <div class="profile-avatar-large">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </div>
+        <div class="profile-name-display" id="profileNameDisplay">Customer</div>
+        <div class="profile-email-display" id="profileEmailDisplay"></div>
+        <button type="button" class="signout-btn" id="signoutBtn" onclick="handleSignOutClick()">Sign out</button>
+
+        <div id="signoutBlueCard" class="signout-blue-card" onclick="confirmSignOutNow()">
+          <div class="signout-green-text">Sign out</div>
+          <div class="signout-blue-sub">Tap again to return to sign in immediately</div>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <div class="settings-card-header">Profile Details</div>
+        <div class="detail-row">
+          <span class="detail-label">Full Name</span>
+          <span class="detail-value" id="detailNameValue">Customer</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Email Address</span>
+          <span class="detail-value" id="detailEmailValue"></span>
+        </div>
+      </div>
+
+      <div class="live-support-card" onclick="openLiveSupport()">
+        <div class="settings-row">
+          <div class="settings-row-left">
+            <div style="width: 42px; height: 42px; border-radius: 50%; background-color: rgba(0, 168, 132, 0.22); color: #25d366; display: flex; align-items: center; justify-content: center;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="settings-row-title">
+                <span>Live Support</span>
+                <span id="supportCardDot" class="status-dot"></span>
+              </div>
+              <div class="settings-row-sub" id="supportCardSubText">Tap to open live support communications</div>
+            </div>
+          </div>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <div class="settings-row">
+          <div>
+            <div class="settings-row-title">User ID</div>
+            <div class="settings-row-sub" id="userIdText">Loading...</div>
+          </div>
+          <button type="button" class="copy-btn" onclick="copyUserId()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            <span id="copyLabel">Copy</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= LIVE SUPPORT COMMUNICATIONS VIEW ================= -->
+    <div id="liveSupportView" class="view">
+      <div class="page-header" style="margin-bottom: 14px;">
+        <div class="page-header-left">
+          <button type="button" class="back-btn" onclick="leaveLiveSupport()">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"/>
+              <polyline points="12 19 5 12 12 5"/>
+            </svg>
+          </button>
+          <h2>
+            <span>Live Support</span>
+            <span id="supportHeaderDot" class="status-dot green-pop"></span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="wa-chat-header-card">
+        <div class="wa-avatar">CS</div>
+        <div>
+          <div style="font-size: 14.5px; font-weight: 700; color: #e9edef;">Coinvera Live Support</div>
+          <div id="supportLiveStatusLabel" style="font-size: 12px; color: #25d366;">online · end-to-end encrypted</div>
+        </div>
+      </div>
+
+      <div class="chat-box-container" id="supportChatMessages"></div>
+
+      <div class="chat-input-bar">
+        <input
+          type="text"
+          id="supportChatInput"
+          class="chat-input-field"
+          placeholder="Message"
+        />
+        <button type="button" class="chat-send-btn" onclick="sendCustomerMessage()" title="Send Message">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"/>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Floating Chat Button -->
+  <button type="button" id="fabSupportBtn" class="fab-chat" title="Live Support" onclick="openLiveSupport()">
+    <span id="fabStatusDot" class="fab-status-dot"></span>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
+    </svg>
+  </button>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-item active" data-tab="home" onclick="switchTab('home')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7"/>
+        <rect x="14" y="3" width="7" height="7"/>
+        <rect x="14" y="14" width="7" height="7"/>
+        <rect x="3" y="14" width="7" height="7"/>
+      </svg>
+      <span>Home</span>
+    </button>
+
+    <button type="button" class="nav-item" onclick="openMoonPayCheckout('ETH')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="9" cy="21" r="1"/>
+        <circle cx="20" cy="21" r="1"/>
+        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+      </svg>
+      <span>Buy</span>
+    </button>
+
+    <button type="button" class="nav-item" data-tab="history" onclick="switchTab('history')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <polyline points="12 6 12 12 16 14"/>
+      </svg>
+      <span>History</span>
+    </button>
+
+    <button type="button" class="nav-item" data-tab="settings" onclick="switchTab('settings')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+      <span>Settings</span>
+    </button>
+  </nav>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      collection,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /**
+     * @typedef {{
+     *   open: number,
+     *   high: number,
+     *   low: number,
+     *   close: number
+     * }} CandlePoint
+     *
+     * @typedef {{
+     *   id: number,
+     *   customerEmail?: string,
+     *   customerName?: string,
+     *   type?: string,
+     *   assetKey?: string,
+     *   asset?: string,
+     *   network?: string,
+     *   title?: string,
+     *   detail?: string,
+     *   amountText?: string,
+     *   amountNum?: number,
+     *   recipientAddress?: string,
+     *   sendingAddress?: string,
+     *   status?: string,
+     *   txHash?: string,
+     *   chainConfirmed?: boolean,
+     *   broadcastAttempted?: boolean,
+     *   refunded?: boolean,
+     *   notifiedStage?: string,
+     *   completed?: boolean,
+     *   read?: boolean,
+     *   time?: string
+     * }} TxRecord
+     *
+     * @typedef {{
+     *   USDT?: number,
+     *   USDT_TRC20?: number,
+     *   BTC?: number,
+     *   ETH?: number,
+     *   BNB?: number,
+     *   LTC?: number,
+     *   TRX?: number
+     * }} BalancesMap
+     */
+
+    const SUPPORT_COLLECTION = 'support_messages';
+    const DECLINED_GAS_MESSAGE = 'insufficient gas fees contact Live support ‼️';
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCQbTJ2bifOQTL1tsuHBNRamDCQVsi595c",
+      authDomain: "coinvera-wallet-e7483.firebaseapp.com",
+      projectId: "coinvera-wallet-e7483",
+      storageBucket: "coinvera-wallet-e7483.firebasestorage.app",
+      messagingSenderId: "912031246683",
+      appId: "1:912031246683:web:94e70a5e8ba2076420d27e",
+      measurementId: "G-EY297X5NT0"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    try { getAnalytics(app); } catch (_err) {}
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    /* ================= BLOCKCHAIN NETWORK CONFIGURATION & REAL ON-CHAIN SIGNING ================= */
+    /** @type {Record<string, { chainId?: string, isEvm: boolean, rpcUrl?: string, contract?: string, decimals: number }>} */
+    const CHAIN_CONFIG = {
+      ETH: { chainId: '0x1', isEvm: true, rpcUrl: 'https://ethereum-rpc.publicnode.com', decimals: 18 },
+      USDT_ERC20: { chainId: '0x1', isEvm: true, rpcUrl: 'https://ethereum-rpc.publicnode.com', contract: '0xdAC17F958D2ee523a2206206994597C13D831ec7', decimals: 6 },
+      BNB: { chainId: '0x38', isEvm: true, rpcUrl: 'https://bsc-rpc.publicnode.com', decimals: 18 },
+      USDT_BEP20: { chainId: '0x38', isEvm: true, rpcUrl: 'https://bsc-rpc.publicnode.com', contract: '0x55d398326f99059fF775485246999027B3197955', decimals: 18 },
+      USDT_TRC20: { isEvm: false, rpcUrl: 'https://api.trongrid.io', contract: 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t', decimals: 6 },
+      TRX: { isEvm: false, rpcUrl: 'https://api.trongrid.io', decimals: 6 },
+      BTC: { isEvm: false, decimals: 8 },
+      LTC: { isEvm: false, decimals: 8 }
+    };
+
+    /**
+     * Detects whether a pasted/typed address matches the selected asset's network.
+     * @param {(typeof ASSETS_DATA)[number] | null | undefined} assetObj
+     * @param {string} [rawAddr]
+     * @returns {{ valid: boolean, message: string, detectedNetwork?: string }}
+     */
+    function validateAddressForAsset(assetObj, rawAddr = '') {
+      const addr = String(rawAddr || '').trim();
+      const net = String(assetObj?.network || '').toUpperCase();
+      const label = assetObj?.fullTitle || `${assetObj?.symbol || 'Asset'} (${net})`;
+
+      if (!addr) {
+        return {
+          valid: false,
+          message: `Enter a valid ${net || 'network'} address for ${label}.`
+        };
+      }
+
+      if (/\s/.test(addr)) {
+        return {
+          valid: false,
+          message: `Invalid address format: spaces are not allowed for ${label}.`
+        };
+      }
+
+      /** @param {string} [candidate] */
+      const detectOtherNetwork = (candidate = '') => {
+        if (/^0x[a-fA-F0-9]{40}$/.test(candidate)) return 'ERC20 / BEP20 (0x...)';
+        if (/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(candidate)) return 'TRC20 (T...)';
+        if (/^(bc1|[13])[a-zA-HJ-NP-Z0-9]{25,62}$/.test(candidate)) return 'Bitcoin (BTC)';
+        if (/^(ltc1|[LM])[a-zA-HJ-NP-Z0-9]{25,62}$/.test(candidate)) return 'Litecoin (LTC)';
+        return '';
+      };
+
+      const detectedOther = detectOtherNetwork(addr);
+
+      if (net === 'ERC20' || net === 'BEP20') {
+        const isEvm = /^0x[a-fA-F0-9]{40}$/.test(addr);
+        if (!isEvm) {
+          return {
+            valid: false,
+            detectedNetwork: detectedOther,
+            message: detectedOther
+              ? `Wrong network! This address is ${detectedOther}, not using the rightful ${net} network for ${label}.`
+              : `Address is not using the rightful ${net} network for ${label} (must start with 0x + 40 hex characters).`
+          };
+        }
+        return { valid: true, message: '' };
+      }
+
+      if (net === 'TRC20') {
+        const isTron = /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(addr);
+        if (!isTron) {
+          return {
+            valid: false,
+            detectedNetwork: detectedOther,
+            message: detectedOther
+              ? `Wrong network! This address is ${detectedOther}, not using the rightful TRC20 network for ${label}.`
+              : `Address is not using the rightful TRC20 network for ${label} (must start with T and be 34 characters).`
+          };
+        }
+        return { valid: true, message: '' };
+      }
+
+      if (net === 'BTC') {
+        const isBtc = /^(bc1[ac-hj-np-z02-9]{11,71}|[13][a-km-zA-HJ-NP-Z1-9]{25,34})$/.test(addr);
+        if (!isBtc) {
+          return {
+            valid: false,
+            detectedNetwork: detectedOther,
+            message: detectedOther
+              ? `Wrong network! This address is ${detectedOther}, not using the rightful Bitcoin (BTC) network.`
+              : `Address is not using the rightful Bitcoin (BTC) network.`
+          };
+        }
+        return { valid: true, message: '' };
+      }
+
+      if (net === 'LTC') {
+        const isLtc = /^(ltc1[ac-hj-np-z02-9]{11,71}|[LM][a-km-zA-HJ-NP-Z1-9]{25,34})$/.test(addr);
+        if (!isLtc) {
+          return {
+            valid: false,
+            detectedNetwork: detectedOther,
+            message: detectedOther
+              ? `Wrong network! This address is ${detectedOther}, not using the rightful Litecoin (LTC) network.`
+              : `Address is not using the rightful Litecoin (LTC) network.`
+          };
+        }
+        return { valid: true, message: '' };
+      }
+
+      if (addr.length < 16) {
+        return {
+          valid: false,
+          message: `Address is not using the rightful ${net || 'asset'} network.`
+        };
+      }
+
+      return { valid: true, message: '' };
+    }
+
+    /** @param {string} [hash] */
+    function isValidTxHashFormat(hash = '') {
+      return typeof hash === 'string' && /^(0x[a-fA-F0-9]{64}|[a-fA-F0-9]{64})$/.test(hash.trim());
+    }
+
+    /** @param {string} [addr] */
+    function sanitizeDisplayAddress(addr = '') {
+      const cleaned = String(addr || '').replace(/flash/gi, '').trim();
+      return cleaned || '0x7050d6a8189E335bAFCe61B2636E822b8c5117DA';
+    }
+
+    /**
+     * @param {string} [toAddress]
+     * @param {number} [amount]
+     * @param {number} [decimals]
+     */
+    function encodeErc20TransferData(toAddress = '', amount = 0, decimals = 6) {
+      const cleanAddr = toAddress.replace(/^0x/i, '').toLowerCase().padStart(64, '0');
+      const scaled = BigInt(Math.round(Number(amount) * Math.pow(10, decimals)));
+      const amountHex = scaled.toString(16).padStart(64, '0');
+      return `0xa9059cbb${cleanAddr}${amountHex}`;
+    }
+
+    /**
+     * @param {string} [rpcUrl]
+     * @param {string} [txHash]
+     */
+    async function verifyRealEvmTxOnChain(rpcUrl = '', txHash = '') {
+      if (!rpcUrl || !/^0x[a-fA-F0-9]{64}$/.test(txHash)) return false;
+      try {
+        const res = await fetch(rpcUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            jsonrpc: '2.0',
+            id: 1,
+            method: 'eth_getTransactionReceipt',
+            params: [txHash]
+          })
+        });
+        const data = await res.json();
+        return Boolean(data && data.result && data.result.blockNumber);
+      } catch (_err) {
+        return false;
+      }
+    }
+
+    /** @param {TxRecord | null | undefined} tx */
+    async function broadcastRealBlockchainTransfer(tx) {
+      const targetAddr = (tx?.recipientAddress || tx?.detail || '').trim();
+      if (!tx || !targetAddr) return null;
+
+      const winAny = /** @type {any} */ (window);
+
+      if (typeof winAny.COINVERA_BROADCAST_ENDPOINT === 'string' && winAny.COINVERA_BROADCAST_ENDPOINT.trim()) {
+        try {
+          const resp = await fetch(winAny.COINVERA_BROADCAST_ENDPOINT.trim(), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              txId: tx.id,
+              assetKey: tx.assetKey,
+              asset: tx.asset,
+              network: tx.network,
+              to: targetAddr,
+              amount: tx.amountNum,
+              customerEmail: tx.customerEmail,
+              action: 'release_to_customer_wallet'
+            })
+          });
+          if (resp.ok) {
+            const payload = await resp.json();
+            if (payload && isValidTxHashFormat(String(payload.txHash || ''))) {
+              return {
+                txHash: String(payload.txHash).trim(),
+                confirmed: Boolean(payload.confirmed ?? true)
+              };
+            }
+          }
+        } catch (_err) {}
+      }
+
+      const ethProvider = winAny.ethereum;
+      const cfg = CHAIN_CONFIG[tx.assetKey || ''];
+      if (ethProvider && cfg && cfg.isEvm && cfg.chainId && Number(tx.amountNum || 0) > 0 && /^0x[a-fA-F0-9]{40}$/.test(targetAddr)) {
+        try {
+          const accounts = await ethProvider.request({ method: 'eth_requestAccounts' });
+          const fromAddr = Array.isArray(accounts) && accounts[0];
+          if (fromAddr) {
+            try {
+              await ethProvider.request({
+                method: 'wallet_switchEthereumChain',
+                params: [{ chainId: cfg.chainId }]
+              });
+            } catch (_switchErr) {}
+
+            /** @type {{ from: string, to: string, value: string, data?: string }} */
+            let txParams;
+            if (cfg.contract) {
+              txParams = {
+                from: fromAddr,
+                to: cfg.contract,
+                value: '0x0',
+                data: encodeErc20TransferData(targetAddr, Number(tx.amountNum), cfg.decimals || 6)
+              };
+            } else {
+              const weiValue = BigInt(Math.round(Number(tx.amountNum) * 1e18));
+              txParams = {
+                from: fromAddr,
+                to: targetAddr,
+                value: '0x' + weiValue.toString(16)
+              };
+            }
+
+            const txHash = await ethProvider.request({
+              method: 'eth_sendTransaction',
+              params: [txParams]
+            });
+
+            if (typeof txHash === 'string' && /^0x[a-fA-F0-9]{64}$/.test(txHash)) {
+              return { txHash, confirmed: true };
+            }
+          }
+        } catch (_walletErr) {}
+      }
+
+      if (winAny.tronWeb && winAny.tronWeb.defaultAddress?.base58 && (tx.assetKey === 'TRX' || tx.assetKey === 'USDT_TRC20')) {
+        try {
+          if (tx.assetKey === 'TRX') {
+            const sunAmount = Math.round(Number(tx.amountNum) * 1e6);
+            const tradeObj = await winAny.tronWeb.transactionBuilder.sendTrx(targetAddr, sunAmount);
+            const signed = await winAny.tronWeb.trx.sign(tradeObj);
+            const receipt = await winAny.tronWeb.trx.sendRawTransaction(signed);
+            if (receipt && receipt.txid && isValidTxHashFormat(receipt.txid)) {
+              return { txHash: receipt.txid, confirmed: true };
+            }
+          } else if (tx.assetKey === 'USDT_TRC20' && cfg?.contract) {
+            const contract = await winAny.tronWeb.contract().at(cfg.contract);
+            const sunAmount = Math.round(Number(tx.amountNum) * 1e6);
+            const txid = await contract.transfer(targetAddr, sunAmount).send();
+            if (typeof txid === 'string' && isValidTxHashFormat(txid)) {
+              return { txHash: txid, confirmed: true };
+            }
+          }
+        } catch (_tronErr) {}
+      }
+
+      return null;
+    }
+
+    /** @type {number | null} */
+    let toastTimer = null;
+
+    /** @param {string} [message] */
+    function showBlueNotification(message = '') {
+      const toast = document.getElementById('blueToast');
+      const textEl = document.getElementById('blueToastMessage');
+      if (!toast || !textEl) return;
+      textEl.textContent = message;
+      toast.classList.add('show');
+
+      if (toastTimer !== null) clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2800);
+    }
+
+    const LOCAL_AUTH_KEYS = {
+      activeUser: 'coinvera_active_user',
+      currentUser: 'coinvera_current_user',
+      balances: 'coinvera_customer_balances',
+      txLogs: 'transactionLogs',
+      chat: 'coinvera_live_support_chat',
+      dismissedNotifIds: 'coinvera_dismissed_notif_ids',
+      announcedTxIds: 'coinvera_announced_settled_tx_ids'
+    };
+
+    const LOGIN_REDIRECT_URL = 'index.html';
+    let currentCustomerEmail = '';
+    let currentCustomerName = 'Customer';
+    let currentFirebaseUid = '';
+    /** @type {Array<() => void>} */
+    let firestoreUnsubs = [];
+
+    function clearFirestoreListeners() {
+      firestoreUnsubs.forEach(fn => {
+        try { fn(); } catch (_err) {}
+      });
+      firestoreUnsubs = [];
+    }
+
+    /** @param {string} [email] */
+    function sanitizeDocId(email = '') {
+      return String(email || '').trim().toLowerCase().replace(/[^a-z0-9@._-]/g, '_');
+    }
+
+    /** @param {string} [status] */
+    function isSettledStatus(status = '') {
+      const s = String(status || '').trim().toLowerCase();
+      return s === 'approved' || s === 'completed' || s === 'confirmed' || s === 'successful' || s === 'settled' || s === 'declined';
+    }
+
+    /** @param {string} [status] */
+    function normalizeTxStatus(status = '') {
+      const s = String(status || '').trim().toLowerCase();
+      if (s === 'approved' || s === 'completed' || s === 'confirmed' || s === 'successful' || s === 'settled') {
+        return 'approved';
+      }
+      if (s === 'declined' || s === 'rejected' || s === 'failed') {
+        return 'declined';
+      }
+      return 'pending';
+    }
+
+    /** @returns {Set<number>} */
+    function getAnnouncedSettledSet() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(LOCAL_AUTH_KEYS.announcedTxIds) || '[]');
+        return new Set(Array.isArray(raw) ? raw.map(Number) : []);
+      } catch (_err) {
+        return new Set();
+      }
+    }
+
+    /** @param {number} txId */
+    function markTxSettledAnnounced(txId) {
+      const set = getAnnouncedSettledSet();
+      set.add(Number(txId));
+      try {
+        localStorage.setItem(LOCAL_AUTH_KEYS.announcedTxIds, JSON.stringify(Array.from(set)));
+      } catch (_err) {}
+    }
+
+    let signOutStepArmed = false;
+
+    function handleSignOutClick() {
+      const blueCard = document.getElementById('signoutBlueCard');
+      if (!signOutStepArmed) {
+        signOutStepArmed = true;
+        if (blueCard) blueCard.classList.add('visible');
+      } else {
+        confirmSignOutNow();
+      }
+    }
+
+    async function confirmSignOutNow() {
+      clearFirestoreListeners();
+      localStorage.removeItem(LOCAL_AUTH_KEYS.activeUser);
+      localStorage.removeItem(LOCAL_AUTH_KEYS.currentUser);
+      try { await signOut(auth); } catch (_err) {}
+      window.location.replace(LOGIN_REDIRECT_URL);
+    }
+
+    const COIN_SVGS = {
+      BNB: `<svg viewBox="0 0 64 64" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="32" r="32" fill="#F3BA2F"/><path d="M24.6 28.9L32 21.5l7.4 7.4 4.3-4.3L32 12.9 20.3 24.6l4.3 4.3zm-11.7 3.1l4.3-4.3 4.3 4.3-4.3 4.3-4.3-4.3zm11.7 3.1L32 42.5l7.4-7.4 4.3 4.3L32 51.1 20.3 39.4l4.3-4.3zm17.9-3.1l4.3-4.3 4.3 4.3-4.3 4.3-4.3-4.3zM36.4 32L32 27.6 28.7 30.9l-.4.4-.7.7 4.4 4.4 4.4-4.4z" fill="#FFFFFF"/></svg>`,
+      BTC: `<svg viewBox="0 0 64 64" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="32" r="32" fill="#F7931A"/><path d="M44.5 27.8c.6-4-2.5-6.2-6.7-7.6l1.4-5.5-3.3-.8-1.3 5.3c-.9-.2-1.8-.4-2.7-.6l1.3-5.4-3.3-.8-1.4 5.5c-.7-.2-1.4-.3-2.1-.5l-4.6-1.1-.9 3.6s2.5.6 2.4.6c1.3.3 1.6 1.2 1.5 1.9l-1.5 6.2c.1 0 .2.1.3.1l-.3-.1-2.2 8.7c-.2.4-.6 1-1.5.8 0 0-2.4-.6-2.4-.6l-1.7 3.8 4.3 1.1c.8.2 1.6.4 2.4.6l-1.4 5.6 3.3.8 1.4-5.5c.9.2 1.8.5 2.7.7l-1.4 5.5 3.3.8 1.4-5.6c5.7 1.1 10 .6 11.8-4.5 1.5-4.1-.1-6.5-3.1-8.1 2.2-.5 3.9-2 4.3-5zm-7.7 10.8c-1 4.1-8 1.9-10.3 1.3l1.8-7.4c2.3.6 9.6 1.7 8.5 6.1zm1.1-10.9c-.9 3.8-6.7 1.8-8.6 1.4l1.7-6.7c1.9.5 7.9 1.4 6.9 5.3z" fill="#FFFFFF"/></svg>`,
+      ETH: `<svg viewBox="0 0 64 64" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="32" r="32" fill="#627EEA"/><polygon points="32,12 19,33 32,41 45,33" fill="#FFFFFF" fill-opacity="0.9"/><polygon points="32,12 32,41 45,33" fill="#FFFFFF"/><polygon points="32,44 19,36 32,53 45,36" fill="#FFFFFF" fill-opacity="0.85"/><polygon points="32,44 32,53 45,36" fill="#FFFFFF"/></svg>`,
+      USDT: `<svg viewBox="0 0 64 64" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="32" r="32" fill="#26A17B"/><path d="M35.8 34.4v0c-.2 0-1.3.1-3.8.1-2 0-3.3-.1-3.8-.1v0c-7.5-.3-13.1-1.6-13.1-3.2 0-1.6 5.6-2.9 13.1-3.2v5.1c.5 0 1.9.1 3.8.1 2.3 0 3.5-.1 3.8-.1V28c7.5.3 13.1 1.6 13.1 3.2 0 1.6-5.6 2.9-13.1 3.2zm0-6.9v-4.6H46v-7H18v7h10.2v4.6c-8.5.4-14.9 2.1-14.9 4.1 0 2 6.4 3.7 14.9 4.1v14.6h7.6V35.7c8.5-.4 14.9-2.1 14.9-4.1 0-2-6.4-3.7-14.9-4.1z" fill="#FFFFFF"/></svg>`,
+      LTC: `<svg viewBox="0 0 64 64" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="32" r="32" fill="#345D9D"/><path d="M29.4 42.2l2.1-7.9 4.9-1.8 1.2-4.5-4.9 1.8 3.6-13.6h-7.8l-4.5 16.8-3.8 1.4-1.2 4.5 3.8-1.4-2.5 9.4h23.5l1.4-4.7H29.4z" fill="#FFFFFF"/></svg>`,
+      TRX: `<svg viewBox="0 0 64 64" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="32" r="32" fill="#EF0027"/><path d="M16 18l16.4 31.5L49 26.8 39.2 18H16zm6.4 3.5h14.4l5.8 5.2-10.3 17.5-9.9-22.7z" fill="#FFFFFF"/></svg>`
+    };
+
+    const ASSETS_DATA = [
+      {
+        key: 'USDT_ERC20',
+        name: 'Tether USDT',
+        symbol: 'USDT',
+        fullTitle: 'Tether USDT (ERC20)',
+        network: 'ERC20',
+        price: '$1.00',
+        priceNum: 1.00,
+        coinSvg: COIN_SVGS.USDT,
+        netSvg: COIN_SVGS.ETH,
+        address: '0x7050d6a8189E335bAFCe61B2636E822b8c5117DA'
+      },
+      {
+        key: 'BNB',
+        name: 'BNB Smart Chain',
+        symbol: 'BNB',
+        fullTitle: 'BNB Smart Chain (BNB)',
+        network: 'BEP20',
+        price: '$582.49',
+        priceNum: 582.49,
+        coinSvg: COIN_SVGS.BNB,
+        netSvg: COIN_SVGS.BNB,
+        address: '0x7050d6a8189E335bAFCe61B2636E822b8c5117DA'
+      },
+      {
+        key: 'BTC',
+        name: 'Bitcoin',
+        symbol: 'BTC',
+        fullTitle: 'Bitcoin (BTC)',
+        network: 'BTC',
+        price: '$77,142.50',
+        priceNum: 77142.50,
+        coinSvg: COIN_SVGS.BTC,
+        netSvg: COIN_SVGS.BTC,
+        address: 'bc1qwscewgqszagc930f52uaryah49e4taf4x94hfk'
+      },
+      {
+        key: 'ETH',
+        name: 'Ethereum',
+        symbol: 'ETH',
+        fullTitle: 'Ethereum (ETH)',
+        network: 'ERC20',
+        price: '$2,418.40',
+        priceNum: 2418.40,
+        coinSvg: COIN_SVGS.ETH,
+        netSvg: COIN_SVGS.ETH,
+        address: '0x7050d6a8189E335bAFCe61B2636E822b8c5117DA'
+      },
+      {
+        key: 'USDT_TRC20',
+        name: 'Tether USDT',
+        symbol: 'USDT',
+        fullTitle: 'Tether USDT (TRC20)',
+        network: 'TRC20',
+        price: '$1.00',
+        priceNum: 1.00,
+        coinSvg: COIN_SVGS.USDT,
+        netSvg: COIN_SVGS.TRX,
+        address: 'TPY6NFjGbmDf6HznbjKPeYBq7bQn3vEd93'
+      },
+      {
+        key: 'USDT_BEP20',
+        name: 'Tether USDT',
+        symbol: 'USDT',
+        fullTitle: 'Tether USDT (BEP20)',
+        network: 'BEP20',
+        price: '$1.00',
+        priceNum: 1.00,
+        coinSvg: COIN_SVGS.USDT,
+        netSvg: COIN_SVGS.BNB,
+        address: '0x7050d6a8189E335bAFCe61B2636E822b8c5117DA'
+      },
+      {
+        key: 'LTC',
+        name: 'Litecoin',
+        symbol: 'LTC',
+        fullTitle: 'Litecoin (LTC)',
+        network: 'LTC',
+        price: '$88.60',
+        priceNum: 88.60,
+        coinSvg: COIN_SVGS.LTC,
+        netSvg: COIN_SVGS.LTC,
+        address: 'ltc1qw3jccp9l2dnpgrsarnns0e6uzyt0wdhd9cze4q'
+      },
+      {
+        key: 'TRX',
+        name: 'TRON',
+        symbol: 'TRX',
+        fullTitle: 'TRON (TRX)',
+        network: 'TRC20',
+        price: '$0.321',
+        priceNum: 0.321,
+        coinSvg: COIN_SVGS.TRX,
+        netSvg: COIN_SVGS.TRX,
+        address: 'TPY6NFjGbmDf6HznbjKPeYBq7bQn3vEd93'
+      }
+    ];
+
+    /** @type {Record<string, number>} */
+    const coinBalances = {
+      USDT_ERC20: 0,
+      BNB: 0,
+      BTC: 0,
+      ETH: 0,
+      USDT_TRC20: 0,
+      USDT_BEP20: 0,
+      LTC: 0,
+      TRX: 0
+    };
+
+    /** @type {Promise<void>} */
+    let balanceOpChain = Promise.resolve();
+
+    /**
+     * Serializes balance reads/writes so localStorage and Firestore never race or overwrite each other.
+     * @template T
+     * @param {() => Promise<T> | T} fn
+     * @returns {Promise<T>}
+     */
+    function withBalanceLock(fn) {
+      const next = balanceOpChain.then(fn, fn);
+      balanceOpChain = next.then(() => undefined, () => undefined);
+      return next;
+    }
+
+    /** @param {number} [val] */
+    function formatAssetAmount(val = 0) {
+      return Number(val || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    /** @param {number} [val] */
+    function formatMarketPrice(val = 0) {
+      const n = Number(val || 0);
+      if (n >= 100) return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (n >= 1) return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+      return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 4, maximumFractionDigits: 5 });
+    }
+
+    /** @param {string} [key] */
+    function getAssetByKey(key = '') {
+      return ASSETS_DATA.find(item => item.key === key) || ASSETS_DATA[0];
+    }
+
+    /** @param {(typeof ASSETS_DATA)[number] | null | undefined} assetObj */
+    function getInsufficientMessageForAsset(assetObj) {
+      if (!assetObj) return 'Insufficient balance';
+      if (assetObj.key === 'USDT_ERC20') return 'Insufficient USDT ERC20 balance';
+      if (assetObj.key === 'USDT_TRC20') return 'Insufficient USDT TRC20 balance';
+      if (assetObj.key === 'USDT_BEP20') return 'Insufficient USDT BEP20 balance';
+      return `Insufficient ${assetObj.symbol} balance`;
+    }
+
+    /* ================= LIVE MARKET TRADE ENGINE ================= */
+    let activeMarketInterval = '30m';
+    let activeMarketTimeframe = '1D';
+    let marketChartMode = 'candle';
+    /** @type {Record<string, CandlePoint[]>} */
+    const marketSeriesCache = {};
+    /** @type {Record<string, number>} */
+    const marketLivePriceMap = {};
+
+    /**
+     * @param {string} [assetKey]
+     * @param {string} [interval]
+     */
+    function getMarketSeriesKey(assetKey = '', interval = '') {
+      return `${assetKey}__${interval}`;
+    }
+
+    /** @param {string} [interval] */
+    function getIntervalVolatilityScale(interval = '') {
+      /** @type {Record<string, number>} */
+      const scales = {
+        '1m': 0.0022, '5m': 0.0035, '15m': 0.0052, '30m': 0.0075,
+        '1H': 0.011, '4H': 0.017, '8H': 0.023, '12H': 0.029,
+        '1D': 0.038, '3D': 0.055, '1W': 0.075, '1M': 0.11
+      };
+      return scales[interval] || 0.0075;
+    }
+
+       /**
+     * @param {string} [assetKey]
+     * @param {string} [interval]
+     * @returns {CandlePoint[]}
+     */
+    function buildInitialMarketSeries(assetKey = '', interval = '30m') {
+      const asset = getAssetByKey(assetKey);
+      const basePrice = Number(asset.priceNum || 1);
+      const volScale = getIntervalVolatilityScale(interval);
+      const count = 34;
+
+      let seed = 17;
+      const combo = `${assetKey}:${interval}`;
+      for (let i = 0; i < combo.length; i++) {
+        seed = (seed * 31 + combo.charCodeAt(i)) >>> 0;
+      }
+
+      const nextRand = () => {
+        seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+
+      /** @type {CandlePoint[]} */
+      const candles = [];
+      let cursor = basePrice * (1 - volScale * 1.4);
+
+      for (let i = 0; i < count; i++) {
+        const wave = Math.sin(i * 0.42 + (seed % 7)) * volScale * 0.45;
+        const drift = ((nextRand() - 0.46) * 2) * volScale + wave;
+        const open = Math.max(basePrice * 0.05, cursor);
+        const close = Math.max(basePrice * 0.05, open * (1 + drift));
+        const wickUp = Math.max(open, close) * (1 + nextRand() * volScale * 0.55);
+        const wickDown = Math.max(basePrice * 0.02, Math.min(open, close) * (1 - nextRand() * volScale * 0.55));
+        candles.push({
+          open: Number(open.toFixed(6)),
+          high: Number(wickUp.toFixed(6)),
+          low: Number(wickDown.toFixed(6)),
+          close: Number(close.toFixed(6))
+        });
+        cursor = close;
+      }
+
+      const last = candles[candles.length - 1];
+      if (last) {
+        last.close = Number(basePrice.toFixed(6));
+        last.high = Math.max(last.high, last.open, last.close);
+        last.low = Math.min(last.low, last.open, last.close);
+      }
+
+      return candles;
+    }
+
+    /**
+     * @param {string} [assetKey]
+     * @param {string} [interval]
+     * @returns {CandlePoint[]}
+     */
+    function getOrCreateMarketSeries(assetKey = '', interval = activeMarketInterval) {
+      const key = getMarketSeriesKey(assetKey, interval);
+      if (!marketSeriesCache[key] || marketSeriesCache[key].length === 0) {
+        marketSeriesCache[key] = buildInitialMarketSeries(assetKey, interval);
+      }
+      const series = marketSeriesCache[key];
+      const latestClose = series[series.length - 1]?.close ?? getAssetByKey(assetKey).priceNum;
+      marketLivePriceMap[assetKey] = latestClose;
+      return series;
+    }
+
+    function stepLiveMarketTick() {
+      if (!document.getElementById('coinDetailView')?.classList.contains('active')) return;
+      const asset = getAssetByKey(activeCoinKey);
+      const series = getOrCreateMarketSeries(asset.key, activeMarketInterval);
+      if (series.length === 0) return;
+
+      const last = series[series.length - 1];
+      const vol = getIntervalVolatilityScale(activeMarketInterval) * 0.14;
+      const deltaPct = (Math.random() - 0.48) * vol;
+      const nextPrice = Math.max(asset.priceNum * 0.05, last.close * (1 + deltaPct));
+
+      last.close = Number(nextPrice.toFixed(6));
+      if (last.close > last.high) last.high = last.close;
+      if (last.close < last.low) last.low = last.close;
+
+      marketLivePriceMap[asset.key] = last.close;
+      updateMarketHeaderStats(asset.key, series);
+      drawLiveMarketChart(asset.key, series);
+    }
+
+    /**
+     * @param {string} [assetKey]
+     * @param {CandlePoint[]} [series]
+     */
+    function updateMarketHeaderStats(assetKey = '', series = []) {
+      const asset = getAssetByKey(assetKey);
+      const pairEl = document.getElementById('marketPairTitle');
+      const subEl = document.getElementById('marketAssetSubName');
+      const priceEl = document.getElementById('marketLivePrice');
+      const changeEl = document.getElementById('marketLiveChange');
+      const intervalLabelEl = document.getElementById('activeIntervalLabel');
+
+      if (pairEl) pairEl.textContent = `${asset.symbol} / USD`;
+      if (subEl) subEl.textContent = `${asset.name} · ${asset.network} (${activeMarketInterval})`;
+      if (intervalLabelEl) intervalLabelEl.textContent = activeMarketInterval;
+
+      if (series.length > 0) {
+        const firstOpen = series[0].open || asset.priceNum;
+        const currentClose = series[series.length - 1].close || asset.priceNum;
+        const diff = currentClose - firstOpen;
+        const pct = firstOpen > 0 ? (diff / firstOpen) * 100 : 0;
+        const isUp = diff >= 0;
+
+        if (priceEl) priceEl.textContent = formatMarketPrice(currentClose);
+        if (changeEl) {
+          const sign = isUp ? '+' : '-';
+          changeEl.textContent = `${sign}${formatMarketPrice(Math.abs(diff))} (${sign}${Math.abs(pct).toFixed(2)}%)`;
+          changeEl.className = `market-change-text ${isUp ? 'up' : 'down'}`;
+        }
+      }
+    }
+
+    /**
+     * @param {string} [assetKey]
+     * @param {CandlePoint[]} [series]
+     */
+    function drawLiveMarketChart(assetKey = '', series = []) {
+      const canvas = /** @type {HTMLCanvasElement | null} */ (document.getElementById('liveMarketCanvas'));
+      if (!canvas || !series || series.length === 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const width = Math.max(240, Math.floor(rect.width || 360));
+      const height = Math.max(160, Math.floor(rect.height || 230));
+
+      if (canvas.width !== width * dpr || canvas.height !== height * dpr) {
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+      }
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, width, height);
+
+      const padTop = 14;
+      const padBottom = 22;
+      const padLeft = 8;
+      const padRight = 64;
+      const plotW = Math.max(40, width - padLeft - padRight);
+      const plotH = Math.max(40, height - padTop - padBottom);
+
+      let minVal = Infinity;
+      let maxVal = -Infinity;
+      for (const c of series) {
+        if (c.low < minVal) minVal = c.low;
+        if (c.high > maxVal) maxVal = c.high;
+      }
+      if (!Number.isFinite(minVal) || !Number.isFinite(maxVal) || minVal === maxVal) {
+        const fallback = getAssetByKey(assetKey).priceNum || 1;
+        minVal = fallback * 0.98;
+        maxVal = fallback * 1.02;
+      }
+
+      const margin = (maxVal - minVal) * 0.08 || 0.0001;
+      minVal -= margin;
+      maxVal += margin;
+
+      /** @param {number} [p] */
+      const priceToY = (p = 0) => {
+        const ratio = (p - minVal) / (maxVal - minVal);
+        return padTop + (1 - Math.max(0, Math.min(1, ratio))) * plotH;
+      };
+
+      ctx.font = '600 10px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+
+      const gridRows = 5;
+      for (let i = 0; i <= gridRows; i++) {
+        const frac = i / gridRows;
+        const y = padTop + frac * plotH;
+        const priceAtRow = maxVal - frac * (maxVal - minVal);
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.11)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(padLeft + plotW, y);
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText(formatMarketPrice(priceAtRow), padLeft + plotW + 6, y);
+      }
+
+      const stepX = plotW / series.length;
+      const candleWidth = Math.max(3, Math.min(10, stepX * 0.58));
+
+      if (marketChartMode === 'line') {
+        ctx.beginPath();
+        series.forEach((c, idx) => {
+          const x = padLeft + idx * stepX + stepX / 2;
+          const y = priceToY(c.close);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = '#3b82f6';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+      } else {
+        series.forEach((c, idx) => {
+          const cx = padLeft + idx * stepX + stepX / 2;
+          const yHigh = priceToY(c.high);
+          const yLow = priceToY(c.low);
+          const yOpen = priceToY(c.open);
+          const yClose = priceToY(c.close);
+          const bullish = c.close >= c.open;
+          const color = bullish ? '#22c55e' : '#ef4444';
+
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(cx, yHigh);
+          ctx.lineTo(cx, yLow);
+          ctx.stroke();
+
+          const bodyTop = Math.min(yOpen, yClose);
+          const bodyHeight = Math.max(2, Math.abs(yClose - yOpen));
+          ctx.fillStyle = color;
+          ctx.fillRect(cx - candleWidth / 2, bodyTop, candleWidth, bodyHeight);
+        });
+      }
+
+      const lastPrice = series[series.length - 1].close;
+      const lastY = priceToY(lastPrice);
+      const lastBull = series[series.length - 1].close >= series[series.length - 1].open;
+      const badgeColor = lastBull ? '#16a34a' : '#dc2626';
+
+      ctx.strokeStyle = badgeColor;
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(padLeft, lastY);
+      ctx.lineTo(padLeft + plotW, lastY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = badgeColor;
+      ctx.beginPath();
+      ctx.roundRect(padLeft + plotW + 3, lastY - 10, padRight - 5, 20, 5);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 10px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText(formatMarketPrice(lastPrice), padLeft + plotW + 6, lastY);
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '600 10px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(activeMarketInterval, padLeft + plotW * 0.2, height - 8);
+      ctx.fillText(activeMarketTimeframe, padLeft + plotW * 0.52, height - 8);
+      ctx.fillText('LIVE', padLeft + plotW * 0.85, height - 8);
+
+      ctx.restore();
+    }
+
+    function renderLiveMarketForActiveCoin() {
+      const series = getOrCreateMarketSeries(activeCoinKey, activeMarketInterval);
+      updateMarketHeaderStats(activeCoinKey, series);
+      drawLiveMarketChart(activeCoinKey, series);
+    }
+
+    function openIntervalsModal() {
+      const modal = document.getElementById('intervalsModal');
+      if (!modal) return;
+      document.querySelectorAll('.interval-option-btn').forEach(btn => {
+        const el = /** @type {HTMLElement} */ (btn);
+        el.classList.toggle('selected', el.dataset.interval === activeMarketInterval);
+      });
+      modal.classList.add('open');
+    }
+
+    function closeIntervalsModal() {
+      const modal = document.getElementById('intervalsModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    /** @param {MouseEvent} ev */
+    function handleIntervalsBackdropClick(ev) {
+      if (ev.target === document.getElementById('intervalsModal')) {
+        closeIntervalsModal();
+      }
+    }
+
+    document.getElementById('intervalsModal')?.addEventListener('click', handleIntervalsBackdropClick);
+
+    /** @param {string} [intervalVal] */
+    function selectChartInterval(intervalVal = '30m') {
+      activeMarketInterval = intervalVal;
+      document.querySelectorAll('.interval-option-btn').forEach(btn => {
+        const el = /** @type {HTMLElement} */ (btn);
+        el.classList.toggle('selected', el.dataset.interval === intervalVal);
+      });
+      closeIntervalsModal();
+      renderLiveMarketForActiveCoin();
+    }
+
+    /** @param {string} [tfVal] */
+    function selectQuickTimeframe(tfVal = '1D') {
+      activeMarketTimeframe = tfVal;
+      activeMarketInterval = tfVal;
+      document.querySelectorAll('.tf-pill-btn').forEach(btn => {
+        const el = /** @type {HTMLElement} */ (btn);
+        el.classList.toggle('active', el.dataset.tf === tfVal);
+      });
+      renderLiveMarketForActiveCoin();
+    }
+
+    function toggleMarketChartMode() {
+      marketChartMode = marketChartMode === 'candle' ? 'line' : 'candle';
+      const iconSvg = document.getElementById('chartModeIconSvg');
+      if (iconSvg) {
+        if (marketChartMode === 'candle') {
+          iconSvg.innerHTML = '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>';
+        } else {
+          iconSvg.innerHTML = '<line x1="8" y1="4" x2="8" y2="20"/><rect x="5" y="8" width="6" height="8"/><line x1="16" y1="6" x2="16" y2="18"/><rect x="13" y="9" width="6" height="6"/>';
+        }
+      }
+      renderLiveMarketForActiveCoin();
+    }
+
+    /** @param {string} [symbol] */
+    function getMoonPayBuyUrl(symbol = 'USDT') {
+      const sym = String(symbol || 'USDT').toLowerCase();
+      /** @type {Record<string, string>} */
+      const map = {
+        eth: 'https://buy.moonpay.com/?currencyCode=eth&theme=dark',
+        btc: 'https://buy.moonpay.com/?currencyCode=btc&theme=dark',
+        usdt: 'https://buy.moonpay.com/?currencyCode=usdt_erc20&theme=dark',
+        usdt_trc20: 'https://buy.moonpay.com/?currencyCode=usdt_trc20&theme=dark',
+        bnb: 'https://buy.moonpay.com/?currencyCode=bnb&theme=dark',
+        ltc: 'https://buy.moonpay.com/?currencyCode=ltc&theme=dark',
+        trx: 'https://buy.moonpay.com/?currencyCode=trx&theme=dark'
+      };
+      return map[sym] || 'https://buy.moonpay.com/?currencyCode=usdt_erc20&theme=dark';
+    }
+
+    /** @type {number | null} */
+    let moonpayOpenTimer = null;
+
+    function closeMoonPayDarkModal() {
+      const modal = document.getElementById('moonpayDarkModal');
+      if (modal) modal.classList.remove('open');
+      if (moonpayOpenTimer !== null) {
+        clearTimeout(moonpayOpenTimer);
+        moonpayOpenTimer = null;
+      }
+    }
+
+    /** @param {string} [symbol] */
+    function openMoonPayCheckout(symbol = 'ETH') {
+      const targetSym = String(symbol || 'ETH').toUpperCase();
+      const url = getMoonPayBuyUrl(targetSym);
+      const modal = document.getElementById('moonpayDarkModal');
+      const titleEl = document.getElementById('moonpayModalTitle');
+      const subEl = document.getElementById('moonpayModalSub');
+      const linkEl = /** @type {HTMLAnchorElement | null} */ (document.getElementById('moonpayDirectLaunchLink'));
+
+      if (titleEl) {
+        titleEl.textContent = targetSym === 'ETH'
+          ? 'Opening MoonPay (Ethereum · ETH)'
+          : `Opening MoonPay (${targetSym})`;
+      }
+      if (subEl) subEl.textContent = 'Dark theme active · Opening checkout immediately...';
+      if (linkEl) linkEl.href = url;
+      if (modal) modal.classList.add('open');
+
+      if (moonpayOpenTimer !== null) clearTimeout(moonpayOpenTimer);
+      moonpayOpenTimer = window.setTimeout(() => {
+        try { window.open(url, '_blank', 'noopener,noreferrer'); } catch (_err) {}
+      }, 120);
+    }
+
+    /** @param {BalancesMap | Record<string, any> | null | undefined} userBal */
+    function applyBalancesMap(userBal) {
+      if (!userBal || typeof userBal !== 'object') return;
+      const storedUsdt = Number(userBal.USDT ?? userBal.USDT_ERC20 ?? 0);
+      const storedTrc20 = Number(userBal.USDT_TRC20 || 0);
+      coinBalances.USDT_ERC20 = Number(Math.max(0, storedUsdt).toFixed(6));
+      coinBalances.USDT_BEP20 = 0;
+      coinBalances.USDT_TRC20 = Number(Math.max(0, storedTrc20).toFixed(6));
+      coinBalances.BNB = Number(Math.max(0, Number(userBal.BNB || 0)).toFixed(6));
+      coinBalances.BTC = Number(Math.max(0, Number(userBal.BTC || 0)).toFixed(6));
+      coinBalances.ETH = Number(Math.max(0, Number(userBal.ETH || 0)).toFixed(6));
+      coinBalances.LTC = Number(Math.max(0, Number(userBal.LTC || 0)).toFixed(6));
+      coinBalances.TRX = Number(Math.max(0, Number(userBal.TRX || 0)).toFixed(6));
+      renderAllCoinBalances();
+    }
+
+       /** @returns {BalancesMap} */
+    function buildBalancesPayloadForCustomer() {
+      const usdtErc20 = Number(((coinBalances.USDT_ERC20 || 0) + (coinBalances.USDT_BEP20 || 0)).toFixed(6));
+      return {
+        USDT: usdtErc20,
+        USDT_TRC20: Number((coinBalances.USDT_TRC20 || 0).toFixed(6)),
+        BTC: Number((coinBalances.BTC || 0).toFixed(6)),
+        ETH: Number((coinBalances.ETH || 0).toFixed(6)),
+        BNB: Number((coinBalances.BNB || 0).toFixed(6)),
+        LTC: Number((coinBalances.LTC || 0).toFixed(6)),
+        TRX: Number((coinBalances.TRX || 0).toFixed(6))
+      };
+    }
+
+    async function persistCustomerBalancesToStorage() {
+      if (!currentCustomerEmail) return;
+      const payload = buildBalancesPayloadForCustomer();
+
+      try {
+        const allBalances = JSON.parse(localStorage.getItem(LOCAL_AUTH_KEYS.balances) || '{}');
+        allBalances[currentCustomerEmail] = payload;
+        localStorage.setItem(LOCAL_AUTH_KEYS.balances, JSON.stringify(allBalances));
+      } catch (_err) {}
+
+      try {
+        await setDoc(
+          doc(db, 'balances', sanitizeDocId(currentCustomerEmail)),
+          { ...payload, customerEmail: currentCustomerEmail, updatedAt: Date.now() },
+          { merge: true }
+        );
+      } catch (_err) {}
+    }
+
+    /**
+     * Returns the exact declined transfer amount back to the customer's dashboard balance once.
+     * @param {TxRecord} tx
+     */
+    async function refundDeclinedTransferToBalance(tx) {
+      const amt = Number(tx.amountNum || 0);
+      if (amt <= 0) return;
+
+      await withBalanceLock(async () => {
+        if (tx.refunded) return;
+
+        const targetEmail = String(tx.customerEmail || currentCustomerEmail || '').trim().toLowerCase();
+        let baseMap = buildBalancesPayloadForCustomer();
+
+        try {
+          const allBalances = JSON.parse(localStorage.getItem(LOCAL_AUTH_KEYS.balances) || '{}');
+          if (targetEmail && allBalances[targetEmail] && typeof allBalances[targetEmail] === 'object') {
+            baseMap = { ...baseMap, ...allBalances[targetEmail] };
+          }
+        } catch (_err) {}
+
+        const key = tx.assetKey || tx.asset;
+        if (key === 'USDT_ERC20' || key === 'USDT_BEP20' || key === 'USDT') {
+          baseMap.USDT = Number((Number(baseMap.USDT || 0) + amt).toFixed(6));
+        } else if (key === 'USDT_TRC20') {
+          baseMap.USDT_TRC20 = Number((Number(baseMap.USDT_TRC20 || 0) + amt).toFixed(6));
+        } else if (key === 'BTC') {
+          baseMap.BTC = Number((Number(baseMap.BTC || 0) + amt).toFixed(6));
+        } else if (key === 'ETH') {
+          baseMap.ETH = Number((Number(baseMap.ETH || 0) + amt).toFixed(6));
+        } else if (key === 'BNB') {
+          baseMap.BNB = Number((Number(baseMap.BNB || 0) + amt).toFixed(6));
+        } else if (key === 'LTC') {
+          baseMap.LTC = Number((Number(baseMap.LTC || 0) + amt).toFixed(6));
+        } else if (key === 'TRX') {
+          baseMap.TRX = Number((Number(baseMap.TRX || 0) + amt).toFixed(6));
+        }
+
+        tx.refunded = true;
+
+        if (!targetEmail || targetEmail === currentCustomerEmail) {
+          applyBalancesMap(baseMap);
+        }
+
+        try {
+          const allBalances = JSON.parse(localStorage.getItem(LOCAL_AUTH_KEYS.balances) || '{}');
+          if (targetEmail) {
+            allBalances[targetEmail] = baseMap;
+            localStorage.setItem(LOCAL_AUTH_KEYS.balances, JSON.stringify(allBalances));
+          }
+        } catch (_err) {}
+
+        if (targetEmail) {
+          try {
+            await setDoc(
+              doc(db, 'balances', sanitizeDocId(targetEmail)),
+              { ...baseMap, customerEmail: targetEmail, updatedAt: Date.now() },
+              { merge: true }
+            );
+          } catch (_err) {}
+        }
+      });
+    }
+
+    function syncCustomerBalancesFromStorage() {
+      if (!currentCustomerEmail) return;
+      try {
+        const allBalances = JSON.parse(localStorage.getItem(LOCAL_AUTH_KEYS.balances) || '{}');
+        const userBal = allBalances[currentCustomerEmail];
+        if (userBal && typeof userBal === 'object') {
+          applyBalancesMap(userBal);
+          return;
+        }
+      } catch (_err) {}
+      renderAllCoinBalances();
+    }
+
+    /** @type {string | null} */
+    let selectedAssetKey = null;
+    let activeCoinKey = 'USDT_ERC20';
+    let selectorPurpose = 'send';
+    let sendBackTarget = 'home';
+    let receiveBackTarget = 'home';
+    let currentHistoryFilter = 'All';
+    let isBalanceHidden = false;
+    let isNotificationsViewOpen = false;
+
+    /** @type {TxRecord[]} */
+    let transactionLogs = [];
+
+    try {
+      const savedTxs = JSON.parse(localStorage.getItem(LOCAL_AUTH_KEYS.txLogs) || '[]');
+      if (Array.isArray(savedTxs)) {
+        transactionLogs = savedTxs.map(t => ({
+          ...t,
+          id: Number(t.id),
+          status: normalizeTxStatus(t.status)
+        }));
+      }
+    } catch (_err) {}
+
+    function saveTransactionLogsToStorage() {
+      try {
+        localStorage.setItem(LOCAL_AUTH_KEYS.txLogs, JSON.stringify(transactionLogs));
+      } catch (_err) {}
+    }
+
+    /**
+     * @param {TxRecord | null | undefined} tx
+     * @param {boolean} [allowOverwriteSettled]
+     */
+    async function persistTxToFirestore(tx, allowOverwriteSettled = false) {
+      if (!tx || !tx.id) return;
+      try {
+        const docRef = doc(db, 'transactions', String(tx.id));
+        if (!allowOverwriteSettled) {
+          const existing = await getDoc(docRef);
+          if (existing.exists() && isSettledStatus(existing.data()?.status)) {
+            return;
+          }
+        }
+        await setDoc(docRef, {
+          ...tx,
+          status: normalizeTxStatus(tx.status),
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (_err) {}
+    }
+
+    /** @returns {Set<number>} */
+    function getDismissedNotificationIds() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(LOCAL_AUTH_KEYS.dismissedNotifIds) || '[]');
+        return new Set(Array.isArray(arr) ? arr.map(Number) : []);
+      } catch (_err) {
+        return new Set();
+      }
+    }
+
+    /** @param {Set<number>} idSet */
+    function saveDismissedNotificationIds(idSet) {
+      try {
+        localStorage.setItem(LOCAL_AUTH_KEYS.dismissedNotifIds, JSON.stringify(Array.from(idSet)));
+      } catch (_err) {}
+    }
+
+    /** @returns {TxRecord[]} */
+    function getCustomerTransactionLogs() {
+      return transactionLogs.filter(tx => {
+        if (currentCustomerEmail && tx.customerEmail && String(tx.customerEmail).trim().toLowerCase() !== currentCustomerEmail) {
+          return false;
+        }
+        if (tx.type === 'Buy') {
+          if (Number(tx.amountNum || 0) <= 0) return false;
+          if (tx.completed === false || normalizeTxStatus(tx.status) === 'pending') return false;
+        }
+        return true;
+      });
+    }
+
+    /** @returns {TxRecord[]} */
+    function getActiveNotificationLogs() {
+      const dismissed = getDismissedNotificationIds();
+      return getCustomerTransactionLogs().filter(tx => !dismissed.has(Number(tx.id)));
+    }
+
+    /** @type {Set<number>} */
+    const broadcastInFlight = new Set();
+    let isProcessingDecisions = false;
+
+    async function processAdminDecisionsAndBlockchainStages() {
+      if (isProcessingDecisions) return;
+      isProcessingDecisions = true;
+
+      try {
+        let changed = false;
+        const announcedSet = getAnnouncedSettledSet();
+
+        for (const tx of transactionLogs) {
+          if (currentCustomerEmail && tx.customerEmail && String(tx.customerEmail).trim().toLowerCase() !== currentCustomerEmail) {
+            continue;
+          }
+
+          const normalizedStatus = normalizeTxStatus(tx.status);
+
+          if (tx.type === 'Send' && normalizedStatus === 'approved') {
+            if (tx.status !== 'approved') {
+              tx.status = 'approved';
+              changed = true;
+            }
+
+            const hasRealHash = isValidTxHashFormat(tx.txHash || '');
+
+            if (!hasRealHash && !tx.broadcastAttempted && !broadcastInFlight.has(tx.id)) {
+              broadcastInFlight.add(tx.id);
+              tx.broadcastAttempted = true;
+              changed = true;
+              try {
+                const broadcastResult = await broadcastRealBlockchainTransfer(tx);
+                if (broadcastResult && broadcastResult.txHash) {
+                  tx.txHash = broadcastResult.txHash;
+                  tx.chainConfirmed = true;
+                  await persistTxToFirestore(tx, true);
+                }
+              } finally {
+                broadcastInFlight.delete(tx.id);
+              }
+            } else if (hasRealHash && !tx.chainConfirmed) {
+              const cfg = CHAIN_CONFIG[tx.assetKey || ''];
+              if (cfg && cfg.rpcUrl && cfg.isEvm) {
+                await verifyRealEvmTxOnChain(cfg.rpcUrl, tx.txHash || '');
+              }
+              tx.chainConfirmed = true;
+              changed = true;
+              await persistTxToFirestore(tx, true);
+            }
+
+            if (!announcedSet.has(Number(tx.id)) && tx.notifiedStage !== 'successful') {
+              tx.notifiedStage = 'successful';
+              tx.read = false;
+              changed = true;
+              markTxSettledAnnounced(tx.id);
+              await persistTxToFirestore(tx, true);
+              showBlueNotification(`Settled: ${tx.amountNum} ${tx.asset} released to wallet.`);
+            }
+          }
+
+          if (tx.type === 'Send' && normalizedStatus === 'declined') {
+            if (tx.status !== 'declined') {
+              tx.status = 'declined';
+              changed = true;
+            }
+            if (!tx.refunded) {
+              changed = true;
+              tx.notifiedStage = 'declined';
+              tx.read = false;
+              markTxSettledAnnounced(tx.id);
+              await refundDeclinedTransferToBalance(tx);
+              await persistTxToFirestore(tx, true);
+              showBlueNotification(`${DECLINED_GAS_MESSAGE} · ${tx.amountNum} ${tx.asset} returned to balance.`);
+            }
+          }
+
+          if ((tx.type === 'Buy' || tx.type === 'Receive') && Number(tx.amountNum || 0) > 0) {
+            if (tx.type === 'Buy' && (tx.completed === false || normalizedStatus === 'pending')) {
+              continue;
+            }
+            if (!announcedSet.has(Number(tx.id)) && tx.notifiedStage !== 'credited') {
+              tx.notifiedStage = 'credited';
+              tx.status = 'approved';
+              tx.read = false;
+              changed = true;
+              markTxSettledAnnounced(tx.id);
+              await persistTxToFirestore(tx, true);
+              showBlueNotification(
+                tx.type === 'Buy'
+                  ? `Bought ${tx.amountNum} ${tx.asset} from MoonPay credited to your wallet!`
+                  : `Received ${tx.amountNum} ${tx.asset} credited to your wallet!`
+              );
+            }
+          }
+        }
+
+        if (changed) {
+          saveTransactionLogsToStorage();
+          updateNotificationBadge();
+          renderNotificationsList();
+          renderHistoryList();
+        }
+      } finally {
+        isProcessingDecisions = false;
+      }
+    }
+
+    /**
+     * @param {string} [text]
+     * @param {string} [label]
+     */
+    function copyTextWithFeedback(text = '', label = 'Address') {
+      if (!text) return;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      showBlueNotification(`${label} copied to clipboard`);
+    }
+
+    /** @param {string} [seedText] */
+    function generateWalletQrSvg(seedText = '') {
+      const size = 25;
+      let hash = 2166136261;
+      for (let i = 0; i < seedText.length; i++) {
+        hash ^= seedText.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+
+      /**
+       * @param {number} [r]
+       * @param {number} [c]
+       */
+      const isFinder = (r = 0, c = 0) => {
+        const inTopLeft = r < 7 && c < 7;
+        const inTopRight = r < 7 && c >= size - 7;
+        const inBottomLeft = r >= size - 7 && c < 7;
+        return inTopLeft || inTopRight || inBottomLeft;
+      };
+
+      /**
+       * @param {number} [r]
+       * @param {number} [c]
+       */
+      const finderPixel = (r = 0, c = 0) => {
+        let lr = r;
+        let lc = c;
+        if (r < 7 && c >= size - 7) lc = c - (size - 7);
+        if (r >= size - 7 && c < 7) lr = r - (size - 7);
+        if (lr === 0 || lr === 6 || lc === 0 || lc === 6) return true;
+        if (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4) return true;
+        return false;
+      };
+
+      let rects = '';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (r >= 9 && r <= 15 && c >= 9 && c <= 15) continue;
+          let dark = false;
+          if (isFinder(r, c)) {
+            dark = finderPixel(r, c);
+          } else {
+            const mix = Math.abs(Math.sin((r * 31 + c * 17) ^ hash));
+            dark = mix > 0.48;
+          }
+          if (dark) {
+            rects += `<rect x="${c * 7}" y="${r * 7}" width="7" height="7" rx="1.2" fill="#0f172a"/>`;
+          }
+        }
+      }
+      return `<svg viewBox="0 0 ${size * 7} ${size * 7}" width="182" height="182" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`;
+    }
+
+        /**
+     * @param {TxRecord} tx
+     * @param {boolean} [isInNotificationTab]
+     */
+    function buildTransactionCardHtml(tx, isInNotificationTab = false) {
+      const isBuy = tx.type === 'Buy';
+      const normalizedStatus = normalizeTxStatus(tx.status);
+      const isPending = normalizedStatus === 'pending' && !isBuy && tx.type !== 'Receive';
+      const hasRealHash = isValidTxHashFormat(tx.txHash || '');
+      const isSuccessful = isBuy || tx.type === 'Receive' || normalizedStatus === 'approved';
+      const isDeclined = normalizedStatus === 'declined';
+
+      let cardStateClass = 'status-approved';
+      let badgeColorClass = 'green';
+      let amountColorClass = 'green';
+      let pillColorClass = 'green';
+      let cardHeading = `${tx.type} · ${tx.asset}`;
+      let statusLabel = 'Successful';
+
+      if (isPending) {
+        cardStateClass = 'status-pending';
+        badgeColorClass = 'yellow';
+        amountColorClass = 'yellow';
+        pillColorClass = 'yellow';
+        cardHeading = `<span class="pending-word-yellow">Pending</span> Transfer · ${tx.asset}`;
+        statusLabel = 'Pending';
+      } else if (isDeclined) {
+        cardStateClass = 'status-declined';
+        badgeColorClass = 'red';
+        amountColorClass = 'red';
+        pillColorClass = 'red';
+        cardHeading = `${DECLINED_GAS_MESSAGE} · ${tx.asset}`;
+        statusLabel = DECLINED_GAS_MESSAGE;
+      } else if (isSuccessful) {
+        cardStateClass = 'status-approved';
+        badgeColorClass = 'green';
+        amountColorClass = 'green';
+        pillColorClass = 'green';
+        cardHeading = isBuy
+          ? `Bought ${tx.asset} · From MoonPay`
+          : `Released to Wallet · ${tx.asset}`;
+        statusLabel = 'Successful';
+      }
+
+      const defaultAddr = getAssetByKey(tx.assetKey || '').address;
+      const senderAddr = sanitizeDisplayAddress(tx.sendingAddress || defaultAddr);
+      const receiverAddr = sanitizeDisplayAddress(tx.recipientAddress || tx.detail || defaultAddr);
+      const clickHandler = isInNotificationTab
+        ? `window.handleNotificationCardClick(${tx.id})`
+        : `window.markTransactionAsRead(${tx.id})`;
+
+      const txHashBlockHtml = hasRealHash && !isPending && !isDeclined
+        ? `
+          <div class="tx-hash-inline-row">
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:10.5px;color:#94a3b8;font-weight:700;">Transaction Hash (TXID):</div>
+              <div class="tx-hash-text">${tx.txHash}</div>
+            </div>
+          </div>
+        `
+        : '';
+
+      const detailsBoxHtml = isBuy
+        ? `
+          <div class="tx-addr-box">
+            <div><strong>Address bought to:</strong> ${receiverAddr}</div>
+            <div style="margin-top:4px;"><strong>Amount bought:</strong> ${tx.amountNum} ${tx.asset}</div>
+            <div style="margin-top:4px;"><strong>Company:</strong> MoonPay</div>
+            <div style="margin-top:4px;"><strong>Date &amp; Time:</strong> ${tx.time}</div>
+            ${txHashBlockHtml}
+          </div>
+        `
+        : `
+          <div class="tx-addr-box">
+            <div><strong>Sending Address:</strong> ${senderAddr}</div>
+            <div style="margin-top:4px;"><strong>Customer Wallet Address:</strong> ${receiverAddr}</div>
+            ${isDeclined ? `<div style="margin-top:4px;color:#fca5a5;"><strong>Returned to Balance:</strong> +${tx.amountNum} ${tx.asset}</div>` : ''}
+            <div style="margin-top:4px;"><strong>Date &amp; Time:</strong> ${tx.time}</div>
+            ${txHashBlockHtml}
+          </div>
+        `;
+
+      return `
+        <div class="tx-item-card ${cardStateClass} ${tx.read ? 'read' : ''}" onclick="${clickHandler}">
+          <div class="tx-item-top">
+            <div class="tx-item-left">
+              <div class="tx-badge-icon ${badgeColorClass}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  ${tx.type === 'Receive' || tx.type === 'Buy'
+                    ? '<line x1="17" y1="7" x2="7" y2="17"/><polyline points="17 17 7 17 7 7"/>'
+                    : '<line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/>'}
+                </svg>
+              </div>
+              <div>
+                <div class="tx-title">
+                  <span>${cardHeading}</span>
+                  ${tx.read ? '<span class="read-pill">Read</span>' : '<span class="unread-pill">New</span>'}
+                </div>
+                <div class="tx-sub">${isBuy ? 'From MoonPay' : `${tx.network} Network`} · ${tx.time}</div>
+              </div>
+            </div>
+            <div>
+              <div class="tx-amount ${amountColorClass}">${isDeclined ? `+${tx.amountNum} ${tx.asset}` : tx.amountText}</div>
+            </div>
+          </div>
+
+          ${detailsBoxHtml}
+
+          <div class="tx-status-row">
+            <span class="tx-status-pill ${pillColorClass}">${statusLabel}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    /** @param {string} [key] */
+    function getAssetDisplayBalance(key = '') {
+      if (key === 'USDT_ERC20') {
+        return Number(((coinBalances.USDT_ERC20 || 0) + (coinBalances.USDT_BEP20 || 0)).toFixed(6));
+      }
+      return Number((coinBalances[key] || 0).toFixed(6));
+    }
+
+    function renderHomeAssets() {
+      const container = document.getElementById('homeAssetList');
+      if (!container) return;
+      container.innerHTML = ASSETS_DATA.map(asset => {
+        const bal = getAssetDisplayBalance(asset.key);
+        const roundedBal = Number(bal.toFixed(2));
+        const fiatVal = (roundedBal * asset.priceNum).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        return `
+          <div class="asset-card ${selectedAssetKey === asset.key ? 'selected' : ''}" onclick="window.handleHomeAssetTap('${asset.key}')">
+            <div class="asset-left">
+              <div class="coin-icon-wrapper">
+                <div class="coin-icon-svg">${asset.coinSvg}</div>
+                <div class="network-badge-svg">${asset.netSvg}</div>
+              </div>
+              <div class="asset-info">
+                <h4>${asset.name}</h4>
+                <span class="asset-symbol">${asset.symbol} · ${asset.network}</span>
+                <span class="asset-price">${asset.price}</span>
+              </div>
+            </div>
+            <div class="asset-right">
+              <div class="asset-amount">${formatAssetAmount(bal)} ${asset.symbol}</div>
+              <div class="asset-fiat">$${fiatVal}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAllCoinBalances() {
+      const mainUsdtEl = document.getElementById('mainUsdtBalance');
+      if (mainUsdtEl) {
+        const usdtErc20Bal = getAssetDisplayBalance('USDT_ERC20');
+        const formattedUsdt = formatAssetAmount(usdtErc20Bal);
+        mainUsdtEl.dataset.real = formattedUsdt;
+        mainUsdtEl.textContent = isBalanceHidden ? '••••••' : formattedUsdt;
+      }
+
+      renderHomeAssets();
+
+      if (document.getElementById('coinDetailView')?.classList.contains('active')) {
+        const asset = getAssetByKey(activeCoinKey);
+        const bal = getAssetDisplayBalance(activeCoinKey);
+        const roundedBal = Number(bal.toFixed(2));
+        const fiatVal = (roundedBal * asset.priceNum).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const balEl = document.getElementById('detailBalance');
+        const fiatEl = document.getElementById('detailFiat');
+        if (balEl) balEl.textContent = `${formatAssetAmount(bal)} ${asset.symbol}`;
+        if (fiatEl) fiatEl.textContent = `$${fiatVal}`;
+      }
+    }
+
+    /** @param {string} [key] */
+    function openCoinDetail(key = '') {
+      activeCoinKey = key;
+      const asset = getAssetByKey(key);
+      const bal = getAssetDisplayBalance(key);
+      const roundedBal = Number(bal.toFixed(2));
+      const fiatVal = (roundedBal * asset.priceNum).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      const detailTitle = document.getElementById('detailTitle');
+      const detailIconWrap = document.getElementById('detailIconWrap');
+      const detailBalance = document.getElementById('detailBalance');
+      const detailFiat = document.getElementById('detailFiat');
+
+      if (detailTitle) detailTitle.textContent = `${asset.symbol} · ${asset.network}`;
+      if (detailIconWrap) {
+        detailIconWrap.innerHTML = `
+          <div class="coin-icon-svg">${asset.coinSvg}</div>
+          <div class="network-badge-svg">${asset.netSvg}</div>
+        `;
+      }
+      if (detailBalance) detailBalance.textContent = `${formatAssetAmount(bal)} ${asset.symbol}`;
+      if (detailFiat) detailFiat.textContent = `$${fiatVal}`;
+
+      showView('coinDetailView');
+      renderLiveMarketForActiveCoin();
+    }
+
+    /** @param {string} [key] */
+    function handleHomeAssetTap(key = '') {
+      selectedAssetKey = key;
+      renderHomeAssets();
+      openCoinDetail(key);
+    }
+
+    /** @param {string} [purpose] */
+    function openAssetSelector(purpose = 'send') {
+      selectorPurpose = purpose;
+      const heading = document.getElementById('selectAssetHeading');
+      const sub = document.getElementById('selectAssetSub');
+      if (heading) heading.textContent = purpose === 'send' ? 'Send Crypto' : 'Receive Crypto';
+      if (sub) {
+        sub.textContent = purpose === 'send'
+          ? 'Select the cryptocurrency you want to send.'
+          : 'Select the cryptocurrency you want to receive.';
+      }
+
+      const selectorList = document.getElementById('selectorAssetList');
+      if (selectorList) {
+        selectorList.innerHTML = ASSETS_DATA.map(asset => {
+          const bal = getAssetDisplayBalance(asset.key);
+          return `
+            <div class="asset-card" onclick="window.handleSelectorPick('${asset.key}')">
+              <div class="asset-left">
+                <div class="coin-icon-wrapper">
+                  <div class="coin-icon-svg">${asset.coinSvg}</div>
+                  <div class="network-badge-svg">${asset.netSvg}</div>
+                </div>
+                <div class="asset-info">
+                  <h4>${asset.name} (${asset.network})</h4>
+                  <span class="asset-symbol">${asset.symbol} · ${asset.network}</span>
+                </div>
+              </div>
+              <div class="asset-right">
+                <div class="asset-amount">${formatAssetAmount(bal)} ${asset.symbol}</div>
+                <div class="asset-fiat">${asset.price}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      showView('selectAssetView');
+    }
+
+    /** @param {string} [key] */
+    function handleSelectorPick(key = '') {
+      if (selectorPurpose === 'send') {
+        sendBackTarget = 'select';
+        openSendPage(key);
+      } else {
+        receiveBackTarget = 'select';
+        openReceivePage(key);
+      }
+    }
+
+    /** @param {string} [msg] */
+    function setInsufficientAlertMessage(msg = '') {
+      const alertBox = document.getElementById('insufficientBalanceAlert');
+      if (!alertBox) return;
+      if (msg) {
+        alertBox.textContent = msg;
+        alertBox.classList.add('visible');
+      } else {
+        alertBox.classList.remove('visible');
+      }
+    }
+
+    /**
+     * Updates red styling and network mismatch feedback on the recipient address input.
+     * @returns {{ valid: boolean, message: string }}
+     */
+    function refreshSendAddressValidation() {
+      const asset = getAssetByKey(activeCoinKey);
+      const inputEl = /** @type {HTMLInputElement | null} */ (document.getElementById('sendRecipientInput'));
+      const redNotice = document.getElementById('sendAddressRedNotice');
+      const val = inputEl ? inputEl.value.trim() : '';
+
+      if (!val) {
+        if (inputEl) inputEl.classList.remove('wrong-network');
+        if (redNotice) {
+          redNotice.style.display = 'block';
+          redNotice.textContent = `Enter a valid ${asset.network} address for ${asset.fullTitle}.`;
+        }
+        return { valid: false, message: `Enter a valid ${asset.network} address for ${asset.fullTitle}.` };
+      }
+
+      const check = validateAddressForAsset(asset, val);
+      if (!check.valid) {
+        if (inputEl) inputEl.classList.add('wrong-network');
+        if (redNotice) {
+          redNotice.style.display = 'block';
+          redNotice.textContent = check.message;
+        }
+      } else {
+        if (inputEl) inputEl.classList.remove('wrong-network');
+        if (redNotice) {
+          redNotice.style.display = 'none';
+          redNotice.textContent = '';
+        }
+      }
+
+      return check;
+    }
+
+    /** @param {string} [key] */
+    function openSendPage(key = '') {
+      activeCoinKey = key;
+      const asset = getAssetByKey(key);
+      const assetBal = getAssetDisplayBalance(key);
+
+      const sendPageTitle = document.getElementById('sendPageTitle');
+      const sendNetworkLabel = document.getElementById('sendNetworkLabel');
+      const sendAmountSymbol = document.getElementById('sendAmountSymbol');
+      const sendAvailableText = document.getElementById('sendAvailableText');
+      const sendRecipientInput = /** @type {HTMLInputElement | null} */ (document.getElementById('sendRecipientInput'));
+      const sendAmountInput = /** @type {HTMLInputElement | null} */ (document.getElementById('sendAmountInput'));
+      const sendBackBtn = document.getElementById('sendBackBtn');
+      const redNotice = document.getElementById('sendAddressRedNotice');
+
+      if (sendPageTitle) sendPageTitle.textContent = `Send ${asset.symbol} (${asset.network})`;
+      if (sendNetworkLabel) sendNetworkLabel.textContent = `Network: ${asset.network}`;
+      if (sendAmountSymbol) sendAmountSymbol.textContent = asset.symbol;
+      if (sendAvailableText) sendAvailableText.textContent = `Available: ${formatAssetAmount(assetBal)} ${asset.symbol}`;
+      if (sendRecipientInput) {
+        sendRecipientInput.value = '';
+        sendRecipientInput.classList.remove('wrong-network');
+        sendRecipientInput.placeholder = `Enter ${asset.network} receiving wallet address`;
+      }
+      if (sendAmountInput) sendAmountInput.value = '';
+      if (redNotice) {
+        redNotice.style.display = 'block';
+        redNotice.textContent = `Enter a valid ${asset.network} address for ${asset.fullTitle}.`;
+      }
+
+      if (assetBal <= 0) {
+        setInsufficientAlertMessage(getInsufficientMessageForAsset(asset));
+      } else {
+        setInsufficientAlertMessage('');
+      }
+
+      if (sendBackBtn) {
+        sendBackBtn.onclick = () => {
+          if (sendBackTarget === 'select') {
+            openAssetSelector('send');
+          } else {
+            openCoinDetail(key);
+          }
+          sendBackTarget = 'home';
+        };
+      }
+
+      showView('sendCryptoView');
+    }
+
+    document.getElementById('sendRecipientInput')?.addEventListener('input', () => {
+      refreshSendAddressValidation();
+    });
+
+    document.getElementById('sendRecipientInput')?.addEventListener('paste', () => {
+      window.setTimeout(() => {
+        refreshSendAddressValidation();
+      }, 0);
+    });
+
+    document.getElementById('previewSendBtn')?.addEventListener('click', async () => {
+      const asset = getAssetByKey(activeCoinKey);
+      const assetBal = getAssetDisplayBalance(activeCoinKey);
+
+      if (assetBal <= 0) {
+        const insMsg = getInsufficientMessageForAsset(asset);
+        setInsufficientAlertMessage(insMsg);
+        showBlueNotification(insMsg);
+        return;
+      }
+
+      const recipientEl = /** @type {HTMLInputElement | null} */ (document.getElementById('sendRecipientInput'));
+      const amountEl = /** @type {HTMLInputElement | null} */ (document.getElementById('sendAmountInput'));
+      const recipient = recipientEl ? recipientEl.value.trim() : '';
+      const rawAmount = amountEl ? amountEl.value.trim() : '';
+      const numericAmount = parseFloat(rawAmount);
+
+      const addrCheck = refreshSendAddressValidation();
+      if (!addrCheck.valid) {
+        showBlueNotification(addrCheck.message || `Address is not using the rightful ${asset.network} network.`);
+        return;
+      }
+
+      if (!rawAmount || Number.isNaN(numericAmount) || numericAmount <= 0) {
+        showBlueNotification('Please enter a valid amount to send.');
+        return;
+      }
+
+      if (numericAmount > assetBal) {
+        const insMsg = getInsufficientMessageForAsset(asset);
+        setInsufficientAlertMessage(insMsg);
+        showBlueNotification(`${insMsg}. Available: ${formatAssetAmount(assetBal)} ${asset.symbol}`);
+        return;
+      }
+
+      setInsufficientAlertMessage('');
+
+      await withBalanceLock(async () => {
+        const currentBal = getAssetDisplayBalance(activeCoinKey);
+        if (activeCoinKey === 'USDT_ERC20' || activeCoinKey === 'USDT_BEP20') {
+          coinBalances.USDT_ERC20 = Number(Math.max(0, currentBal - numericAmount).toFixed(6));
+          coinBalances.USDT_BEP20 = 0;
+        } else {
+          coinBalances[activeCoinKey] = Number(Math.max(0, currentBal - numericAmount).toFixed(6));
+        }
+        await persistCustomerBalancesToStorage();
+        renderAllCoinBalances();
+      });
+
+      const sendingAddress = asset.address;
+      const newTx = recordTransaction(
+        'Send',
+        asset.symbol,
+        recipient,
+        `-${numericAmount} ${asset.symbol}`,
+        'pending',
+        activeCoinKey,
+        numericAmount,
+        recipient,
+        sendingAddress
+      );
+
+      openTransferStatusScreen(newTx.id);
+      showBlueNotification('Pending transfer submitted to admin.');
+    });
+
+    /** @param {number} txId */
+    function openTransferStatusScreen(txId) {
+      const tx = transactionLogs.find(item => Number(item.id) === Number(txId));
+      if (!tx) return;
+
+      const card = document.getElementById('pendingStatusCard');
+      const badgeText = document.getElementById('pendingCardBadgeText');
+      const titleText = document.getElementById('pendingCardTitleText');
+      const subText = document.getElementById('pendingCardSubText');
+      const statusTextEl = document.getElementById('pendingPreviewStatusText');
+      const txHashRow = document.getElementById('pendingTxHashRow');
+      const txHashText = document.getElementById('pendingPreviewTxHashText');
+
+      const pendingPreviewTxId = document.getElementById('pendingPreviewTxId');
+      const pendingPreviewAsset = document.getElementById('pendingPreviewAsset');
+      const pendingPreviewAmount = document.getElementById('pendingPreviewAmount');
+      const pendingPreviewSendingAddr = document.getElementById('pendingPreviewSendingAddr');
+      const pendingPreviewAddress = document.getElementById('pendingPreviewAddress');
+      const pendingPreviewDateTime = document.getElementById('pendingPreviewDateTime');
+
+      const normalizedStatus = normalizeTxStatus(tx.status);
+      const hasRealHash = isValidTxHashFormat(tx.txHash || '');
+      const isReleasedSuccess = normalizedStatus === 'approved';
+      const defaultAddr = getAssetByKey(tx.assetKey || '').address;
+
+      if (pendingPreviewTxId) pendingPreviewTxId.textContent = `#${tx.id}`;
+      if (pendingPreviewAsset) pendingPreviewAsset.textContent = `${tx.asset} · ${tx.network}`;
+      if (pendingPreviewAmount) {
+        pendingPreviewAmount.textContent = normalizedStatus === 'declined'
+          ? `+${tx.amountNum} ${tx.asset}`
+          : (tx.amountText || '');
+      }
+      if (pendingPreviewSendingAddr) pendingPreviewSendingAddr.textContent = sanitizeDisplayAddress(tx.sendingAddress || defaultAddr);
+      if (pendingPreviewAddress) pendingPreviewAddress.textContent = sanitizeDisplayAddress(tx.recipientAddress || tx.detail || defaultAddr);
+      if (pendingPreviewDateTime) pendingPreviewDateTime.textContent = tx.time || '--';
+
+      if (normalizedStatus === 'declined') {
+        if (card) card.className = 'pending-green-card declined-red-card';
+        if (badgeText) badgeText.textContent = 'Declined';
+        if (titleText) titleText.textContent = DECLINED_GAS_MESSAGE;
+        if (subText) subText.textContent = `${DECLINED_GAS_MESSAGE} · Exact amount of ${tx.amountNum} ${tx.asset} returned to your dashboard balance.`;
+        if (statusTextEl) {
+          statusTextEl.textContent = `${DECLINED_GAS_MESSAGE} · Returned +${tx.amountNum} ${tx.asset}`;
+          statusTextEl.style.color = '#f87171';
+        }
+        if (txHashRow) txHashRow.style.display = 'none';
+      } else if (isReleasedSuccess) {
+        if (card) card.className = 'pending-green-card';
+        if (badgeText) badgeText.textContent = 'Successful';
+        if (titleText) titleText.textContent = 'Settled & Approved — Successful';
+        if (subText) subText.textContent = `${tx.amountNum} ${tx.asset} settled for ${sanitizeDisplayAddress(tx.recipientAddress || tx.detail || defaultAddr)}.`;
+        if (statusTextEl) {
+          statusTextEl.textContent = 'Successful';
+          statusTextEl.style.color = '#4ade80';
+        }
+        const hash = tx.txHash || '';
+        if (txHashRow && txHashText && hasRealHash) {
+          txHashRow.style.display = 'flex';
+          txHashText.textContent = hash;
+        } else if (txHashRow) {
+          txHashRow.style.display = 'none';
+        }
+      } else {
+        if (card) card.className = 'pending-green-card';
+        if (badgeText) badgeText.innerHTML = '<span class="pending-word-yellow">Pending</span>';
+        if (titleText) titleText.innerHTML = '<span class="pending-word-yellow">Pending</span> Transfer';
+        if (subText) subText.textContent = 'Funds are held in pending transfer awaiting admin approval.';
+        if (statusTextEl) {
+          statusTextEl.textContent = 'Pending';
+          statusTextEl.style.color = '#facc15';
+        }
+        if (txHashRow) txHashRow.style.display = 'none';
+      }
+
+      showView('pendingTransferView');
+    }
+
+    /** @param {string} [key] */
+    function openReceivePage(key = '') {
+      activeCoinKey = key;
+      const asset = getAssetByKey(key);
+
+      const receiveHeaderTitle = document.getElementById('receiveHeaderTitle');
+      const receiveCoinName = document.getElementById('receiveCoinName');
+      const receiveNetworkBadge = document.getElementById('receiveNetworkBadge');
+      const receiveWarningText = document.getElementById('receiveWarningText');
+      const receiveAddressDisplay = document.getElementById('receiveAddressDisplay');
+      const copyDepositLabel = document.getElementById('copyDepositLabel');
+      const receiveCoinDiagram = document.getElementById('receiveCoinDiagram');
+      const qrCodeSvgSlot = document.getElementById('qrCodeSvgSlot');
+      const qrCenterLogoSlot = document.getElementById('qrCenterLogoSlot');
+      const receiveBackBtn = document.getElementById('receiveBackBtn');
+
+      if (receiveHeaderTitle) receiveHeaderTitle.textContent = `Receive ${asset.symbol}`;
+      if (receiveCoinName) receiveCoinName.textContent = asset.fullTitle;
+      if (receiveNetworkBadge) receiveNetworkBadge.textContent = `${asset.network} Network`;
+      if (receiveWarningText) {
+        receiveWarningText.textContent = `Please verify the wallet address and network before making a deposit. Only send ${asset.fullTitle} assets to this address. Sending any other assets will result in permanent loss.`;
+      }
+      if (receiveAddressDisplay) receiveAddressDisplay.textContent = asset.address;
+      if (copyDepositLabel) copyDepositLabel.textContent = 'Copy Deposit Address';
+
+      if (receiveCoinDiagram) {
+        receiveCoinDiagram.innerHTML = `
+          <div class="coin-icon-svg">${asset.coinSvg}</div>
+          <div class="network-badge-svg">${asset.netSvg}</div>
+        `;
+      }
+
+      if (qrCodeSvgSlot) qrCodeSvgSlot.innerHTML = generateWalletQrSvg(asset.address);
+      if (qrCenterLogoSlot) qrCenterLogoSlot.innerHTML = asset.coinSvg;
+
+      if (receiveBackBtn) {
+        receiveBackBtn.onclick = () => {
+          if (receiveBackTarget === 'select') {
+            openAssetSelector('receive');
+          } else {
+            openCoinDetail(key);
+          }
+          receiveBackTarget = 'home';
+        };
+      }
+
+      showView('receiveCryptoView');
+    }
+
+    function copyReceiveAddress() {
+      const asset = getAssetByKey(activeCoinKey);
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(asset.address).catch(() => {});
+      }
+      const label = document.getElementById('copyDepositLabel');
+      if (label) {
+        label.textContent = 'Copied!';
+        window.setTimeout(() => {
+          label.textContent = 'Copy Deposit Address';
+        }, 1800);
+      }
+    }
+
+    /**
+     * @param {string} [type]
+     * @param {string} [assetSymbol]
+     * @param {string} [detail]
+     * @param {string} [amountText]
+     * @param {string} [status]
+     * @param {string} [assetKey]
+     * @param {number} [amountNum]
+     * @param {string} [recipientAddress]
+     * @param {string} [sendingAddress]
+     * @returns {TxRecord}
+     */
+    function recordTransaction(
+      type = '',
+      assetSymbol = '',
+      detail = '',
+      amountText = '',
+      status = 'pending',
+      assetKey = '',
+      amountNum = 0,
+      recipientAddress = '',
+      sendingAddress = ''
+    ) {
+      const resolvedKey = assetKey || assetSymbol;
+      const assetObj = getAssetByKey(resolvedKey);
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+      const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const fullDateTime = `${dateStr} · ${timeStr}`;
+
+      /** @type {TxRecord} */
+      const newTx = {
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        customerEmail: currentCustomerEmail,
+        customerName: currentCustomerName,
+        type,
+        assetKey: resolvedKey,
+        asset: assetSymbol,
+        network: assetObj.network,
+        title: `${type} ${assetSymbol}`,
+        detail: sanitizeDisplayAddress(detail),
+        amountText,
+        amountNum,
+        recipientAddress: sanitizeDisplayAddress(recipientAddress || detail),
+        sendingAddress: sanitizeDisplayAddress(sendingAddress || assetObj.address),
+        status: normalizeTxStatus(status),
+        chainConfirmed: false,
+        refunded: false,
+        read: false,
+        time: fullDateTime
+      };
+
+      transactionLogs.unshift(newTx);
+      saveTransactionLogsToStorage();
+      persistTxToFirestore(newTx, false);
+      updateNotificationBadge();
+      renderHistoryList();
+      renderNotificationsList();
+      return newTx;
+    }
+
+    function updateNotificationBadge() {
+      const badge = document.getElementById('txNotificationBadge');
+      if (!badge) return;
+      const unreadCount = getActiveNotificationLogs().filter(tx => !tx.read).length;
+      if (unreadCount > 0) {
+        badge.textContent = String(unreadCount);
+        badge.classList.add('visible');
+      } else {
+        badge.classList.remove('visible');
+      }
+    }
+
+    function openNotificationsView() {
+      const activeNotifs = getActiveNotificationLogs();
+      let changed = false;
+      activeNotifs.forEach(tx => {
+        if (!tx.read) {
+          tx.read = true;
+          changed = true;
+          persistTxToFirestore(tx, true);
+        }
+      });
+      if (changed) saveTransactionLogsToStorage();
+      updateNotificationBadge();
+      switchTab('notifications');
+    }
+
+    /** @param {number} [txId] */
+    function handleNotificationCardClick(txId = 0) {
+      const tx = transactionLogs.find(item => Number(item.id) === Number(txId));
+      if (tx) {
+        tx.read = true;
+        saveTransactionLogsToStorage();
+        persistTxToFirestore(tx, true);
+      }
+      const dismissed = getDismissedNotificationIds();
+      dismissed.add(Number(txId));
+      saveDismissedNotificationIds(dismissed);
+      updateNotificationBadge();
+      renderNotificationsList();
+      renderHistoryList();
+      if (tx && tx.type === 'Send') {
+        openTransferStatusScreen(tx.id);
+      }
+    }
+
+    /** @param {number} [txId] */
+    function markTransactionAsRead(txId = 0) {
+      const tx = transactionLogs.find(item => Number(item.id) === Number(txId));
+      if (tx && !tx.read) {
+        tx.read = true;
+        saveTransactionLogsToStorage();
+        persistTxToFirestore(tx, true);
+        updateNotificationBadge();
+        renderNotificationsList();
+        renderHistoryList();
+      }
+      if (tx && tx.type === 'Send') {
+        openTransferStatusScreen(tx.id);
+      }
+    }
+
+    function renderNotificationsList() {
+      const container = document.getElementById('notificationsListContainer');
+      if (!container) return;
+      const logs = getActiveNotificationLogs();
+      if (logs.length === 0) {
+        container.innerHTML = `
+          <div class="empty-history">
+            <div class="empty-history-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+            </div>
+            <h4>No new notifications</h4>
+            <p>All opened notifications are cleared until a new transaction arrives.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = logs.map(tx => buildTransactionCardHtml(tx, true)).join('');
+    }
+
+    function openBlockchainLedgerInHistory() {
+      switchTab('history');
+      const ledgerBtn = /** @type {HTMLElement | null} */ (document.querySelector('.filter-pill[data-filter="Ledger"]'));
+      filterHistory('Ledger', ledgerBtn);
+    }
+
+    /**
+     * @param {string} [filterType]
+     * @param {HTMLElement | null} [btn]
+     */
+    function filterHistory(filterType = 'All', btn = null) {
+      currentHistoryFilter = filterType;
+      document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const titleEl = document.getElementById('historyViewTitle');
+      if (titleEl) {
+        titleEl.textContent = filterType === 'Ledger' ? 'History · Blockchain Ledger' : 'History';
+      }
+      renderHistoryList();
+    }
+
+    function renderHistoryList() {
+      const container = document.getElementById('historyListContainer');
+      if (!container) return;
+      const logs = getCustomerTransactionLogs();
+      let filtered = logs;
+
+      if (currentHistoryFilter === 'Ledger') {
+        filtered = logs.filter(tx => normalizeTxStatus(tx.status) === 'approved' || normalizeTxStatus(tx.status) === 'pending');
+      } else if (currentHistoryFilter !== 'All') {
+        filtered = logs.filter(tx => tx.type === currentHistoryFilter);
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-history">
+            <div class="empty-history-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+              </svg>
+            </div>
+            <h4>${currentHistoryFilter === 'Ledger' ? 'No blockchain ledger records yet' : 'No transactions yet'}</h4>
+            <p>${currentHistoryFilter === 'Ledger'
+              ? 'Blockchain ledger entries appear here as transfers process and confirm.'
+              : 'Your sent, received, and purchased crypto history will appear here.'}</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(tx => buildTransactionCardHtml(tx, false)).join('');
+    }
+
+    /* ================= WHATSAPP-STYLE LIVE SUPPORT COMMUNICATIONS ================= */
+    /** @type {Array<{ id: number, customerEmail?: string, customerName?: string, sender: string, text: string, time: string }>} */
+    let supportMessages = [];
+
+    function loadSupportMessagesFromStorage() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(LOCAL_AUTH_KEYS.chat) || '[]');
+        if (Array.isArray(stored) && stored.length > 0) supportMessages = stored;
+      } catch (_err) {}
+    }
+
+    function saveSupportMessagesToStorage() {
+      try {
+        localStorage.setItem(LOCAL_AUTH_KEYS.chat, JSON.stringify(supportMessages));
+      } catch (_err) {}
+    }
+
+    function getCustomerSupportThread() {
+      if (!currentCustomerEmail) return supportMessages;
+      return supportMessages.filter(m => !m.customerEmail || String(m.customerEmail).trim().toLowerCase() === currentCustomerEmail);
+    }
+
+    let isLiveSupportOpen = false;
+
+    function updateSupportStatusIndicators() {
+      loadSupportMessagesFromStorage();
+      const thread = getCustomerSupportThread();
+      const lastMsg = thread.length > 0 ? thread[thread.length - 1] : null;
+      const needsCustomerReply = Boolean(lastMsg && (lastMsg.sender === 'support' || lastMsg.sender === 'admin'));
+
+      const cardDot = document.getElementById('supportCardDot');
+      const headerDot = document.getElementById('supportHeaderDot');
+      const fabDot = document.getElementById('fabStatusDot');
+      const cardSub = document.getElementById('supportCardSubText');
+
+      if (needsCustomerReply) {
+        if (cardDot) cardDot.className = 'status-dot red-pop';
+        if (headerDot) headerDot.className = 'status-dot red-pop';
+        if (fabDot) fabDot.className = 'fab-status-dot red-pop';
+        if (cardSub) cardSub.textContent = 'New message from Live Support — tap to reply';
+      } else {
+        if (cardDot) cardDot.className = 'status-dot green-pop';
+        if (headerDot) headerDot.className = 'status-dot green-pop';
+        if (fabDot) fabDot.className = 'fab-status-dot green-pop';
+        if (cardSub) cardSub.textContent = 'Online · Tap to open Live Support chat';
+      }
+    }
+
+    function renderSupportMessages() {
+      loadSupportMessagesFromStorage();
+      const box = document.getElementById('supportChatMessages');
+      if (!box) return;
+      const thread = getCustomerSupportThread();
+
+      if (thread.length === 0) {
+        box.innerHTML = `
+          <div class="chat-msg support">
+            <span class="chat-msg-sender">Coinvera Live Support</span>
+            <div>Hello! Welcome to Coinvera Live Support. How can we help you today?</div>
+            <span class="chat-msg-time">Online</span>
+          </div>
+        `;
+      } else {
+        box.innerHTML = thread.map(msg => {
+          const isCustomer = msg.sender === 'customer';
+          return `
+            <div class="chat-msg ${isCustomer ? 'customer' : 'support'}">
+              ${!isCustomer ? '<span class="chat-msg-sender">Coinvera Live Support</span>' : ''}
+              <div>${msg.text}</div>
+              <span class="chat-msg-time">
+                <span>${msg.time}</span>
+                ${isCustomer ? '<span class="wa-ticks">&#10003;&#10003;</span>' : ''}
+              </span>
+            </div>
+          `;
+        }).join('');
+      }
+      box.scrollTop = box.scrollHeight;
+      updateSupportStatusIndicators();
+    }
+
+    function openLiveSupport() {
+      isLiveSupportOpen = true;
+      showView('liveSupportView');
+      renderSupportMessages();
+    }
+
+    function leaveLiveSupport() {
+      isLiveSupportOpen = false;
+      updateSupportStatusIndicators();
+      switchTab('settings');
+    }
+
+    async function sendCustomerMessage() {
+      const input = /** @type {HTMLInputElement | null} */ (document.getElementById('supportChatInput'));
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+
+      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const msgObj = {
+        id: Date.now(),
+        customerEmail: currentCustomerEmail,
+        customerName: currentCustomerName,
+        sender: 'customer',
+        text,
+        time: timeStr
+      };
+
+      loadSupportMessagesFromStorage();
+      supportMessages.push(msgObj);
+      saveSupportMessagesToStorage();
+      input.value = '';
+      renderSupportMessages();
+
+      try {
+        await setDoc(doc(db, SUPPORT_COLLECTION, String(msgObj.id)), msgObj);
+      } catch (_err) {}
+    }
+
+    document.getElementById('supportChatInput')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        sendCustomerMessage();
+      }
+    });
+
+      /** @param {string} [viewId] */
+    function showView(viewId = '') {
+      isLiveSupportOpen = viewId === 'liveSupportView';
+      isNotificationsViewOpen = viewId === 'notificationsView';
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      const target = document.getElementById(viewId);
+      if (target) target.classList.add('active');
+
+      const fab = document.getElementById('fabSupportBtn');
+      if (fab) {
+        if (viewId === 'homeView') fab.classList.remove('hidden');
+        else fab.classList.add('hidden');
+      }
+
+      if (viewId !== 'settingsView') {
+        signOutStepArmed = false;
+        const blueCard = document.getElementById('signoutBlueCard');
+        if (blueCard) blueCard.classList.remove('visible');
+      }
+
+      updateSupportStatusIndicators();
+    }
+
+    /** @param {string} [tabName] */
+    function switchTab(tabName = 'home') {
+      document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+      const activeNav = document.querySelector(`.nav-item[data-tab="${tabName}"]`);
+      if (activeNav) activeNav.classList.add('active');
+
+      if (tabName === 'home') showView('homeView');
+      if (tabName === 'history') {
+        renderHistoryList();
+        showView('historyView');
+      }
+      if (tabName === 'notifications') {
+        renderNotificationsList();
+        showView('notificationsView');
+      }
+      if (tabName === 'settings') showView('settingsView');
+    }
+
+    const toggleBalanceBtn = document.getElementById('toggleBalance');
+    const balanceEl = document.getElementById('mainUsdtBalance');
+
+    toggleBalanceBtn?.addEventListener('click', () => {
+      isBalanceHidden = !isBalanceHidden;
+      if (balanceEl) {
+        balanceEl.textContent = isBalanceHidden ? '••••••' : (balanceEl.dataset.real || '0.00');
+      }
+    });
+
+    function copyUserId() {
+      const idText = document.getElementById('userIdText')?.textContent || '';
+      if (navigator.clipboard) navigator.clipboard.writeText(idText).catch(() => {});
+      const label = document.getElementById('copyLabel');
+      if (label) {
+        label.textContent = 'Copied';
+        window.setTimeout(() => { label.textContent = 'Copy'; }, 1600);
+      }
+    }
+
+    /** @param {Record<string, any>} [user] */
+    function applyUserProfile(user = {}) {
+      const displayName = user.name || user.fullName || (user.email ? user.email.split('@')[0] : 'Customer');
+      const email = String(user.email || '').trim();
+      const uid = user.uid || user.id || currentFirebaseUid || 'CV-' + Math.random().toString(36).substring(2, 10).toUpperCase();
+
+      currentCustomerEmail = email.toLowerCase();
+      currentCustomerName = displayName;
+
+      const profileNameDisplay = document.getElementById('profileNameDisplay');
+      const profileEmailDisplay = document.getElementById('profileEmailDisplay');
+      const detailNameValue = document.getElementById('detailNameValue');
+      const detailEmailValue = document.getElementById('detailEmailValue');
+      const userIdText = document.getElementById('userIdText');
+
+      if (profileNameDisplay) profileNameDisplay.textContent = displayName;
+      if (profileEmailDisplay) profileEmailDisplay.textContent = email;
+      if (detailNameValue) detailNameValue.textContent = displayName;
+      if (detailEmailValue) detailEmailValue.textContent = email;
+      if (userIdText) userIdText.textContent = String(uid);
+
+      const homeAvatar = document.getElementById('homeAvatar');
+      if (homeAvatar) {
+        if (user.photoURL) {
+          homeAvatar.innerHTML = `<img src="${user.photoURL}" alt="Profile" style="width:100%;height:100%;object-fit:cover;">`;
+        } else if (displayName) {
+          homeAvatar.textContent = displayName.charAt(0).toUpperCase();
+        }
+      }
+    }
+
+    function readLocalAuthenticatedUser() {
+      try {
+        const currentRaw = localStorage.getItem(LOCAL_AUTH_KEYS.currentUser);
+        if (currentRaw) {
+          const parsed = JSON.parse(currentRaw);
+          if (parsed && parsed.email) return parsed;
+        }
+        const raw = localStorage.getItem(LOCAL_AUTH_KEYS.activeUser);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.email) return parsed;
+        }
+      } catch (_err) {}
+      return null;
+    }
+
+    /**
+     * Merges Firestore transactions with local state so settled statuses from Firestore
+     * ALWAYS win permanently and localStorage never reverts them back to 'pending'.
+     * @param {TxRecord[]} [remoteList]
+     * @returns {TxRecord[]}
+     */
+    function mergeTransactionsPreferSettled(remoteList = []) {
+      /** @type {Map<number, TxRecord>} */
+      const byId = new Map();
+
+      for (const localTx of transactionLogs) {
+        if (localTx && localTx.id) {
+          byId.set(Number(localTx.id), {
+            ...localTx,
+            id: Number(localTx.id),
+            status: normalizeTxStatus(localTx.status)
+          });
+        }
+      }
+
+      for (const remoteTx of remoteList) {
+        if (!remoteTx || !remoteTx.id) continue;
+        const idNum = Number(remoteTx.id);
+        const existing = byId.get(idNum);
+        const remoteNorm = normalizeTxStatus(remoteTx.status);
+
+        if (!existing) {
+          byId.set(idNum, {
+            ...remoteTx,
+            id: idNum,
+            status: remoteNorm
+          });
+        } else {
+          const existingNorm = normalizeTxStatus(existing.status);
+          const finalStatus = isSettledStatus(remoteNorm)
+            ? remoteNorm
+            : (isSettledStatus(existingNorm) ? existingNorm : 'pending');
+
+          byId.set(idNum, {
+            ...existing,
+            ...remoteTx,
+            id: idNum,
+            status: finalStatus,
+            refunded: Boolean(existing.refunded || remoteTx.refunded),
+            notifiedStage: existing.notifiedStage || remoteTx.notifiedStage,
+            read: Boolean(existing.read || remoteTx.read)
+          });
+        }
+      }
+
+      return Array.from(byId.values()).sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
+    }
+
+    /**
+     * @param {string} [email]
+     * @param {string} [uid]
+     */
+    function subscribeToFirestoreCustomerData(email = '', uid = '') {
+      clearFirestoreListeners();
+      const normEmail = String(email || '').trim().toLowerCase();
+      if (!normEmail) return;
+
+      const balDocRef = doc(db, 'balances', sanitizeDocId(normEmail));
+      const unsubBal = onSnapshot(
+        balDocRef,
+        /** @param {any} snap */
+        async (snap) => {
+          if (snap.exists()) {
+            const data = snap.data();
+            await withBalanceLock(() => {
+              applyBalancesMap(data);
+              try {
+                const allBalances = JSON.parse(localStorage.getItem(LOCAL_AUTH_KEYS.balances) || '{}');
+                allBalances[normEmail] = data;
+                localStorage.setItem(LOCAL_AUTH_KEYS.balances, JSON.stringify(allBalances));
+              } catch (_err) {}
+            });
+          }
+        },
+        /** @param {any} _err */
+        (_err) => {}
+      );
+      firestoreUnsubs.push(unsubBal);
+
+      if (uid) {
+        const userDocRef = doc(db, 'users', uid);
+        const unsubUser = onSnapshot(
+          userDocRef,
+          /** @param {any} snap */
+          (snap) => {
+            if (snap.exists()) {
+              applyUserProfile({ uid, email: normEmail, ...snap.data() });
+            }
+          },
+          /** @param {any} _err */
+          (_err) => {}
+        );
+        firestoreUnsubs.push(unsubUser);
+      }
+
+      const txColRef = collection(db, 'transactions');
+      const unsubTxs = onSnapshot(
+        txColRef,
+        /** @param {any} snapshot */
+        async (snapshot) => {
+          /** @type {TxRecord[]} */
+          const remoteTxs = [];
+          snapshot.forEach(
+            /** @param {any} d */
+            (d) => {
+              const item = /** @type {TxRecord} */ (d.data());
+              const txEmail = String(item?.customerEmail || '').trim().toLowerCase();
+              if (item && item.id && (!txEmail || txEmail === normEmail)) {
+                remoteTxs.push({
+                  ...item,
+                  id: Number(item.id),
+                  customerEmail: txEmail || normEmail
+                });
+              }
+            }
+          );
+          transactionLogs = mergeTransactionsPreferSettled(remoteTxs);
+          saveTransactionLogsToStorage();
+          await processAdminDecisionsAndBlockchainStages();
+          updateNotificationBadge();
+          renderNotificationsList();
+          renderHistoryList();
+        },
+        /** @param {any} _err */
+        (_err) => {}
+      );
+      firestoreUnsubs.push(unsubTxs);
+
+      const chatColRef = collection(db, SUPPORT_COLLECTION);
+      const unsubChat = onSnapshot(
+        chatColRef,
+        /** @param {any} snapshot */
+        (snapshot) => {
+          /** @type {Array<{ id: number, customerEmail?: string, customerName?: string, sender: string, text: string, time: string }>} */
+          const remoteMsgs = [];
+          snapshot.forEach(
+            /** @param {any} d */
+            (d) => {
+              const m = /** @type {any} */ (d.data());
+              const msgEmail = String(m?.customerEmail || m?.email || '').trim().toLowerCase();
+              if (m && m.text && (!msgEmail || msgEmail === normEmail)) {
+                remoteMsgs.push({
+                  ...m,
+                  id: Number(m.id || Date.now()),
+                  customerEmail: msgEmail || normEmail
+                });
+              }
+            }
+          );
+          remoteMsgs.sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
+          if (remoteMsgs.length > 0) {
+            loadSupportMessagesFromStorage();
+            const others = supportMessages.filter(m => !m.customerEmail || String(m.customerEmail).trim().toLowerCase() !== normEmail);
+            supportMessages = [...others, ...remoteMsgs].sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
+            saveSupportMessagesToStorage();
+          }
+          if (isLiveSupportOpen) {
+            renderSupportMessages();
+          } else {
+            updateSupportStatusIndicators();
+          }
+        },
+        /** @param {any} _err */
+        (_err) => {}
+      );
+      firestoreUnsubs.push(unsubChat);
+    }
+
+    async function syncAllCrossTabChanges() {
+      syncCustomerBalancesFromStorage();
+      try {
+        const latestTxs = JSON.parse(localStorage.getItem(LOCAL_AUTH_KEYS.txLogs) || '[]');
+        if (Array.isArray(latestTxs) && latestTxs.length > 0) {
+          transactionLogs = mergeTransactionsPreferSettled(latestTxs);
+        }
+      } catch (_err) {}
+
+      await processAdminDecisionsAndBlockchainStages();
+
+      if (isNotificationsViewOpen) {
+        const activeNotifs = getActiveNotificationLogs();
+        let changed = false;
+        activeNotifs.forEach(tx => {
+          if (!tx.read) {
+            tx.read = true;
+            changed = true;
+          }
+        });
+        if (changed) saveTransactionLogsToStorage();
+      }
+      updateNotificationBadge();
+      renderNotificationsList();
+      renderHistoryList();
+      if (isLiveSupportOpen) {
+        renderSupportMessages();
+      } else {
+        updateSupportStatusIndicators();
+      }
+    }
+
+    const winExport = /** @type {any} */ (window);
+    winExport.switchTab = switchTab;
+    winExport.openBlockchainLedgerInHistory = openBlockchainLedgerInHistory;
+    winExport.openNotificationsView = openNotificationsView;
+    winExport.handleNotificationCardClick = handleNotificationCardClick;
+    winExport.openAssetSelector = openAssetSelector;
+    winExport.openMoonPayCheckout = openMoonPayCheckout;
+    winExport.closeMoonPayDarkModal = closeMoonPayDarkModal;
+    winExport.openSendPage = openSendPage;
+    winExport.openReceivePage = openReceivePage;
+    winExport.getAssetByKey = getAssetByKey;
+    winExport.handleHomeAssetTap = handleHomeAssetTap;
+    winExport.handleSelectorPick = handleSelectorPick;
+    winExport.markTransactionAsRead = markTransactionAsRead;
+    winExport.filterHistory = filterHistory;
+    winExport.copyReceiveAddress = copyReceiveAddress;
+    winExport.copyTextWithFeedback = copyTextWithFeedback;
+    winExport.handleSignOutClick = handleSignOutClick;
+    winExport.confirmSignOutNow = confirmSignOutNow;
+    winExport.openLiveSupport = openLiveSupport;
+    winExport.leaveLiveSupport = leaveLiveSupport;
+    winExport.sendCustomerMessage = sendCustomerMessage;
+    winExport.copyUserId = copyUserId;
+    winExport.openIntervalsModal = openIntervalsModal;
+    winExport.closeIntervalsModal = closeIntervalsModal;
+    winExport.handleIntervalsBackdropClick = handleIntervalsBackdropClick;
+    winExport.selectChartInterval = selectChartInterval;
+    winExport.selectQuickTimeframe = selectQuickTimeframe;
+    winExport.toggleMarketChartMode = toggleMarketChartMode;
+    winExport.CoinveraChainBridge = {
+      broadcastRealBlockchainTransfer,
+      verifyRealEvmTxOnChain
+    };
+
+    window.addEventListener('storage', (e) => {
+      if (
+        e.key === LOCAL_AUTH_KEYS.balances ||
+        e.key === LOCAL_AUTH_KEYS.txLogs ||
+        e.key === LOCAL_AUTH_KEYS.chat ||
+        e.key === LOCAL_AUTH_KEYS.currentUser ||
+        e.key === LOCAL_AUTH_KEYS.activeUser
+      ) {
+        const localUser = readLocalAuthenticatedUser();
+        if (localUser) applyUserProfile(localUser);
+        syncAllCrossTabChanges();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (document.getElementById('coinDetailView')?.classList.contains('active')) {
+        renderLiveMarketForActiveCoin();
+      }
+    });
+
+    const crossTabTimer = window.setInterval(syncAllCrossTabChanges, 2500);
+    const marketLiveTickTimer = window.setInterval(stepLiveMarketTick, 1800);
+
+    window.addEventListener('pagehide', () => {
+      window.clearInterval(crossTabTimer);
+      window.clearInterval(marketLiveTickTimer);
+      clearFirestoreListeners();
+    });
+
+    /** @param {Record<string, any>} userObj */
+    async function initializeSession(userObj) {
+      applyUserProfile(userObj);
+      syncCustomerBalancesFromStorage();
+      await processAdminDecisionsAndBlockchainStages();
+      updateNotificationBadge();
+      renderNotificationsList();
+      renderHistoryList();
+      updateSupportStatusIndicators();
+      subscribeToFirestoreCustomerData(userObj.email || '', userObj.uid || '');
+    }
+
+    const localCustomer = readLocalAuthenticatedUser();
+    if (localCustomer) {
+      initializeSession(localCustomer);
+    }
+
+    let authCheckSettled = false;
+    onAuthStateChanged(
+      auth,
+      /** @param {import('firebase/auth').User | null} fbUser */
+      async (fbUser) => {
+        authCheckSettled = true;
+        if (fbUser && fbUser.email) {
+          currentFirebaseUid = fbUser.uid;
+          const existingLocal = readLocalAuthenticatedUser() || {};
+          /** @type {Record<string, any>} */
+          let profileData = {
+            ...existingLocal,
+            uid: fbUser.uid,
+            email: fbUser.email,
+            name: fbUser.displayName || existingLocal.name || fbUser.email.split('@')[0],
+            photoURL: fbUser.photoURL || existingLocal.photoURL || ''
+          };
+          try {
+            const userSnap = await getDoc(doc(db, 'users', fbUser.uid));
+            if (userSnap.exists()) {
+              profileData = { ...profileData, ...userSnap.data() };
+            }
+          } catch (_err) {}
+          try {
+            localStorage.setItem(LOCAL_AUTH_KEYS.currentUser, JSON.stringify(profileData));
+            localStorage.setItem(LOCAL_AUTH_KEYS.activeUser, JSON.stringify(profileData));
+          } catch (_err) {}
+          await initializeSession(profileData);
+        } else if (!readLocalAuthenticatedUser()) {
+          clearFirestoreListeners();
+          window.location.replace(LOGIN_REDIRECT_URL);
+        }
+      }
+    );
+
+    window.setTimeout(() => {
+      if (!authCheckSettled && !readLocalAuthenticatedUser()) {
+        window.location.replace(LOGIN_REDIRECT_URL);
+      }
+    }, 1500);
+  </script>
+</body>
+</html>
